@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مولّد حلقات البحث</title>
+<meta name="claude:search" content="وكيل ذكي يكتب حلقة بحث جامعية كاملة باللغة العربية من موضوع يكتبه الطالب: غلاف، ملخص، فهرس، فصول مرقمة (مختصرة أو كاملة)، مراجع، وبرنامج Python يُشغَّل داخل المتصفح. يملأ الطالب الموضوع والأسماء والمشرف والجامعة، ثم يعدّل النص وينزّل التقرير والعرض التقديمي والكود. تصميم كحلي وسماوي بورقة A4 بيضاء.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#0d2850;--blue:#1d4f9c;--cyan:#1aa7b5;--bg:light-dark(#e9eef6,#0a1424);--panel:light-dark(#fff,#111f36);--ink:light-dark(#14213a,#e4ecf7);--mute:light-dark(#5a6680,#9fb0c8);--line:light-dark(#d3dcea,#24385a);--field:light-dark(#f5f8fc,#0d1a2e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Cairo',system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--navy);color:#fff;padding:22px 20px 26px}
+header .in{max-width:1320px;margin:auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;font-weight:800}
+header p{margin:6px 0 0;color:#bfe7ec;max-width:62ch}
+header .mark{width:58px;height:58px;border-radius:14px;background:var(--cyan);display:grid;place-items:center;flex:none}
+main{max-width:1320px;margin:auto;padding:20px 16px 60px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:980px){aside{position:static;max-height:none}}
+aside h2{font-size:17px;margin:4px 0 10px;color:var(--cyan)}
+label{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
+label small{font-weight:400;color:var(--mute)}
+input[type=text],textarea,select{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+textarea{resize:vertical;min-height:64px}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:1px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{min-height:44px;border:0;border-radius:10px;padding:8px 16px;font-weight:700;cursor:pointer;background:var(--field);border:1px solid var(--line)}
+.btn.go{background:var(--cyan);color:#05232a;border-color:var(--cyan);width:100%;font-size:18px;margin-top:14px}
+.btn.go:disabled{opacity:.55;cursor:wait}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn.stop{background:#c0392b;color:#fff;border-color:#c0392b}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1px solid var(--line);background:var(--field);border-radius:20px;padding:6px 12px;font-size:14px;cursor:pointer;text-align:start;min-height:36px}
+.logo-row{display:flex;gap:10px;align-items:center}
+.logo-row img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line)}
+#steps{list-style:none;padding:0;margin:14px 0 0;font-size:14px}
+#steps li{display:flex;gap:8px;align-items:center;padding:4px 0;color:var(--mute)}
+#steps li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--line);flex:none}
+#steps li.run{color:var(--ink);font-weight:700}#steps li.run::before{border-color:var(--cyan);border-top-color:transparent;animation:sp 1s linear infinite}
+#steps li.ok{color:var(--ink)}#steps li.ok::before{background:#2e8b57;border-color:#2e8b57}
+#steps li.bad{color:#c0392b}#steps li.bad::before{background:#c0392b;border-color:#c0392b}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#steps li.run::before{animation:none}}
+.msg{font-size:14px;margin-top:10px;padding:8px 12px;border-radius:8px;background:light-dark(#fff6e0,#3a2e10);display:none}
+.msg.on{display:block}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;align-items:center}
+.tools .sp{flex:1}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{min-height:40px;border-radius:20px;border:1px solid var(--line);background:var(--panel);padding:4px 16px;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.view{display:none}.view.on{display:block}
+/* paper */
+.sheet{background:#fff;color:#1b2433;border-radius:4px;box-shadow:0 8px 30px rgba(10,30,60,.18);margin:0 auto 22px;max-width:820px;padding:clamp(20px,5vw,60px) clamp(16px,5vw,64px)}
+.sheet.cv{padding:clamp(10px,2vw,30px)}
+.paper{font-size:15.5px;line-height:1.95}
+.paper [contenteditable]:focus{outline:2px dashed var(--cyan);outline-offset:4px}
+.chbar{display:flex;justify-content:flex-end;gap:6px;margin:-6px 0 6px;font-family:'Cairo',sans-serif}
+.chbar button{font-size:13px;min-height:32px;border:1px solid #c9d6e8;background:#f2f6fb;color:#1d4f9c;border-radius:16px;padding:2px 12px;cursor:pointer}
+.empty{color:#8a94a6;text-align:center;padding:30px 0;font-size:15px}
+.code-panel textarea{font-family:'JetBrains Mono',monospace;font-size:13px;direction:ltr;text-align:left;min-height:420px;background:#0f1b2e;color:#d6e2f0;border-color:#24385a;line-height:1.5}
+.out{direction:ltr;text-align:left;font-family:'JetBrains Mono',monospace;font-size:13px;background:#0f1b2e;color:#6be0a8;border-radius:10px;padding:12px 14px;white-space:pre-wrap;min-height:80px;margin:8px 0;max-height:420px;overflow:auto}
+.deck-prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.deck-prev div{aspect-ratio:16/9;background:#0d2850;color:#e6eef8;border-radius:10px;padding:14px;overflow:hidden;font-size:12px;line-height:1.5}
+.deck-prev b{display:block;color:#5fd3de;font-size:15px;margin-bottom:6px}
+.dl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.dl h3{margin:0 0 4px;font-size:17px}.dl p{margin:0 0 10px;color:var(--mute);font-size:14px}
+</style>
+<style id="rcss">
+.paper *{box-sizing:border-box}
+.paper{font-family:'Cairo',sans-serif;color:#1b2433;line-height:1.95;--rn:#0d2850;--rb:#1d4f9c;--rc:#1aa7b5;--rl:#d7deea;--rs:#f3f6fb}
+.paper .en{direction:ltr;unicode-bidi:isolate}
+.paper code{font-family:'JetBrains Mono',monospace;font-size:.86em;direction:ltr;unicode-bidi:isolate;background:#eef2f8;color:#12325f;padding:0 5px;border-radius:4px}
+.paper .cover{text-align:center}
+.paper .f1{border:2px solid var(--rn);border-radius:14px;padding:5px;height:100%}
+.paper .f2{border:1.2px solid var(--rc);border-radius:10px;padding:12mm 12mm 8mm;display:flex;flex-direction:column;align-items:center;min-height:250mm;height:100%}
+.paper img.logo{width:34mm;max-width:130px}
+.paper .uni{font-weight:800;font-size:1.5em;color:var(--rn);margin-top:4px;line-height:1.4}
+.paper .uni-en{font-size:.75em;letter-spacing:3px;color:#445;line-height:1.2}
+.paper .pill{margin-top:18px;border:1px solid #c9d6e8;background:#f2f6fb;border-radius:30px;padding:3px 24px;color:var(--rb);font-size:.92em}
+.paper .cover h1{font-size:clamp(24px,4.2vw,34px);font-weight:800;color:var(--rn);margin:16px 0 0;line-height:1.45}
+.paper .sub{color:var(--rc);font-size:1.05em;margin-top:2px;line-height:1.6}
+.paper .hero{margin-top:16px;width:100%;height:auto;direction:ltr}
+.paper table.meta{width:86%;margin-top:auto;padding-top:20px;border-collapse:collapse;font-size:.95em}
+.paper table.meta td{border-bottom:1px solid #d5dbe6;padding:7px 6px;text-align:right}
+.paper table.meta td.k{color:#555;width:32%}.paper table.meta td.v{font-weight:700;color:#111}
+.paper h2.ch{display:flex;align-items:center;gap:12px;font-size:1.6em;font-weight:800;color:var(--rn);border-bottom:2.5px solid var(--rn);padding-bottom:6px;margin:34px 0 14px;line-height:1.5}
+.paper h2.ch .n{display:inline-flex;width:32px;height:32px;flex:none;align-items:center;justify-content:center;background:var(--rn);color:#fff;border-radius:6px;font-size:.7em}
+.paper h2.plain{font-size:1.5em;font-weight:800;color:var(--rn);margin:34px 0 14px}
+.paper h2.first{margin-top:0}
+.paper h3{font-size:1.15em;font-weight:700;color:var(--rb);margin:18px 0 6px;line-height:1.5}
+.paper p{margin:4px 0 9px;text-align:justify}
+.paper ul,.paper ol{margin:4px 0 10px;padding-right:24px}
+.paper li{margin:2px 0}
+.paper table.t{width:100%;border-collapse:collapse;font-size:.89em;margin:8px 0 2px;line-height:1.65}
+.paper table.t th{background:var(--rn);color:#fff;font-weight:700;padding:7px 8px;text-align:right}
+.paper table.t td{border-bottom:1px solid var(--rl);padding:6px 8px;vertical-align:top}
+.paper table.t tr:nth-child(even) td{background:var(--rs)}
+.paper .cap{text-align:center;color:#5a6475;font-size:.82em;margin:4px 0 14px}
+.paper .box{background:#eef5ff;border-right:4px solid var(--rb);padding:8px 14px;border-radius:6px;margin:10px 0;font-size:.92em}
+.paper .eqn{direction:ltr;text-align:center;font-family:'JetBrains Mono',monospace;background:var(--rs);border:1px solid var(--rl);border-radius:8px;padding:8px;margin:8px 0}
+.paper pre.code{direction:ltr;text-align:left;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.55;background:#f6f8fb;color:#1b2433;border:1px solid var(--rl);border-left:4px solid var(--rb);border-radius:6px;padding:9px 12px;white-space:pre-wrap;overflow-x:auto;margin:8px 0}
+.paper pre.code.full{font-size:11px;border-left-width:1px}
+.paper pre.code .ln{color:#9aa5b5;user-select:none;display:inline-block;width:30px}
+.paper pre .k{color:#1d4f9c;font-weight:bold}.paper pre .s{color:#0e7a55}.paper pre .c1{color:#8a94a6;font-style:italic}.paper pre .nf{color:#a2441a}.paper pre .mi{color:#a04ad0}.paper pre .nb{color:#0d7c8c}
+.paper .toc{width:100%;border-collapse:collapse;font-size:1.02em}
+.paper .toc td{padding:8px 4px;border-bottom:1px dotted #b9c3d3}
+.paper .toc td.num{width:34px;color:var(--rn);font-weight:700}
+.paper .kw{font-size:.92em;color:#444;border-top:1px solid var(--rl);padding-top:8px;margin-top:14px}
+.paper ol.refs li{margin:6px 0;text-align:left;direction:ltr;unicode-bidi:plaintext}
+@page{size:A4;margin:20mm 18mm}
+@media print{.paper{font-size:11.6pt}.paper .cover{height:255mm;overflow:hidden;break-after:page}.paper .hero{max-height:70mm}.paper .f2{min-height:0}.paper h2.ch.np,.paper h2.plain{break-before:page;margin-top:0}.paper h2.first{break-before:auto}.paper h2,.paper h3{break-after:avoid}.paper table.t tr,.paper .box,.paper pre.code:not(.full){break-inside:avoid}.chbar{display:none}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="mark"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#05232a" stroke-width="2.2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></div>
+<div><h1>مولّد حلقات البحث</h1><p>اكتب موضوعك وأسماءكم، فيكتب الوكيل حلقة بحث كاملة بتنسيق جامعي: غلاف، ملخص، فهرس، فصول مرقمة، مراجع، وبرنامج Python مع تشغيله. عدّل النص كما تريد ثم نزّل الملفات.</p></div>
+</div></header>
+<main>
+<aside>
+<form id="f">
+<h2>بيانات الحلقة</h2>
+<label for="topic">موضوع الحلقة</label>
+<input type="text" id="topic" placeholder="مثال: وكيل ذكي لتصنيف الرسائل المزعجة" required>
+<div class="row" style="margin-top:6px"><button type="button" class="btn sm" id="sugg">اقترح لي مواضيع</button><span></span></div>
+<div class="chips" id="chips"></div>
+<label for="idea">فكرة أو تفاصيل إضافية <small>(اختياري)</small></label>
+<textarea id="idea" placeholder="مثلاً: نستخدم خوارزمية البحث A*، أو نطبّق على بيانات طلاب وهمية"></textarea>
+<div class="row">
+<div><label for="course">المقرر</label><input type="text" id="course" value="الذكاء الاصطناعي"></div>
+<div><label for="kind">نوع الحلقة</label><select id="kind"><option value="app">تطبيقية مع برنامج Python</option><option value="theory">نظرية بلا برمجة</option></select></div>
+</div>
+<label for="len">طول الحلقة</label>
+<select id="len"><option value="short">مختصرة: 6 فصول قصيرة، سهلة الشرح</option><option value="full">كاملة: 10 فصول مفصّلة</option></select>
+<label for="students">أسماء الطلاب <small>(افصل بينها بـ —)</small></label>
+<input type="text" id="students" placeholder="الطالب الأول — الطالب الثاني">
+<div class="row">
+<div><label for="sup">المشرف</label><input type="text" id="sup" placeholder="الدكتور/ة ..."></div>
+<div><label for="year">العام الدراسي</label><input type="text" id="year" value="2026"></div>
+</div>
+<div class="row">
+<div><label for="uni">الجامعة</label><input type="text" id="uni" value="جامعة ماري الخاصة"></div>
+<div><label for="uniEn">الاسم بالإنجليزية</label><input type="text" id="uniEn" value="MARI PRIVATE UNIVERSITY" dir="ltr"></div>
+</div>
+<label for="logo">شعار الجامعة</label>
+<div class="logo-row"><img id="logoImg" alt="الشعار"><input type="file" id="logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="font-size:14px"><button type="button" class="btn sm" id="logoReset">الافتراضي</button></div>
+<button class="btn go" id="go" type="submit">اكتب الحلقة</button>
+<button class="btn stop" id="stop" type="button" hidden style="width:100%;margin-top:8px">إيقاف</button>
+</form>
+<ol id="steps"></ol>
+<div class="msg" id="msg"></div>
+<p class="note">يكتب الوكيل باستخدام Claude من حسابك، فتظهر رسالة سماح عند أول استخدام. الحلقة المختصرة تأخذ من 2 إلى 4 دقائق، والكاملة من 4 إلى 8. راجع المراجع والمعلومات قبل التسليم، فالنص نقطة بداية يجب أن تفهمها وتعدّلها.</p>
+</aside>
+
+<section>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-v="rep">التقرير</button>
+<button role="tab" aria-selected="false" data-v="code">البرنامج والتشغيل</button>
+<button role="tab" aria-selected="false" data-v="deck">العرض التقديمي</button>
+<button role="tab" aria-selected="false" data-v="dl">التنزيل</button>
+</div>
+
+<div class="view on" id="v-rep">
+<p class="note" style="margin-top:0">اضغط على أي نص في التقرير لتعديله. يُحفظ عملك في هذا المتصفح تلقائياً.</p>
+<div class="paper" id="paper"></div>
+</div>
+
+<div class="view code-panel" id="v-code">
+<div class="dl">
+<h3>برنامج Python</h3>
+<p>يكتبه الوكيل ثم يشغّله داخل المتصفح، وتدخل نتيجة التشغيل الحقيقية في فصل الاختبار. يمكنك تعديل الكود وإعادة تشغيله.</p>
+<div class="tools"><button class="btn sm" id="runBtn" type="button">تشغيل الكود</button><button class="btn sm" id="fixBtn" type="button" hidden>اطلب إصلاح الخطأ</button><button class="btn sm" id="redoTest" type="button">أعد كتابة فصل الاختبار بهذه النتيجة</button><span class="sp"></span><button class="btn sm" id="cpCode" type="button">نسخ الكود</button></div>
+<textarea id="code" spellcheck="false" placeholder="# يظهر الكود هنا بعد التوليد"></textarea>
+<label for="out" style="margin-top:12px">نتيجة التشغيل <small>(يمكنك لصق نتيجة تشغيلك على جهازك هنا)</small></label>
+<textarea id="out" class="out" spellcheck="false"></textarea>
+</div>
+</div>
+
+<div class="view" id="v-deck">
+<div class="dl"><h3>شرائح العرض</h3><p>عرض HTML بالتصميم الكحلي والسماوي، يُفتح في أي متصفح ويتنقل بالأسهم.</p>
+<div class="tools"><button class="btn sm" id="deckGen" type="button">اكتب الشرائح من جديد</button></div>
+<div class="deck-prev" id="deckPrev"><div><b>لا توجد شرائح بعد</b>تُكتب الشرائح تلقائياً بعد فصول التقرير.</div></div></div>
+</div>
+
+<div class="view" id="v-dl">
+<div class="dl"><h3>التقرير للطباعة</h3><p>ملف HTML بتنسيق A4. افتحه في Chrome واضغط زر «طباعة / حفظ PDF» داخله.</p><div class="tools"><button class="btn sm" data-dl="report" type="button">تنزيل التقرير</button><button class="btn sm" data-cp="report" type="button">نسخ HTML التقرير</button></div></div>
+<div class="dl"><h3>الحزمة كاملة ZIP</h3><p>التقرير، العرض التقديمي، ملف Python، وملف read.md.</p><div class="tools"><button class="btn sm" data-dl="zip" type="button">تنزيل الحزمة</button></div></div>
+<div class="dl"><h3>العرض التقديمي</h3><p>ملف HTML للعرض أمام اللجنة.</p><div class="tools"><button class="btn sm" data-dl="deck" type="button">تنزيل العرض</button><button class="btn sm" data-cp="deck" type="button">نسخ HTML العرض</button></div></div>
+<div class="dl"><h3>read.md</h3><p>شرح المشروع وطريقة التشغيل.</p><div class="tools"><button class="btn sm" data-dl="md" type="button">تنزيل read.md</button><button class="btn sm" data-cp="md" type="button">نسخ النص</button></div></div>
+<p class="note" id="dlNote"></p>
+</div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const DEFAULT_LOGO = "data:image/webp;base64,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";
+const REPORT_CSS = document.getElementById('rcss')?.textContent;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+const KEY = 'seminar-agent-v1';
+const FIELDS = ['topic','idea','course','kind','len','students','sup','year','uni','uniEn'];
+let S = {meta:{}, logo:null, outline:null, code:'', out:'', ch:{}, abs:null, slides:null};
+try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j) S = Object.assign(S, j); } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+for (const k of FIELDS) if (S.meta[k]) $('#'+k).value = S.meta[k];
+const readMeta = () => { for (const k of FIELDS) S.meta[k] = $('#'+k).value.trim(); return S.meta; };
+const logo = () => S.logo || DEFAULT_LOGO;
+$('#logoImg').src = logo();
+
+/* ---------- python highlighter ---------- */
+const KW = new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '));
+const BI = new Set('print len range dict list set tuple str int float sorted min max sum enumerate zip isinstance any all open abs round map filter super self'.split(' '));
+function hlPy(src){
+  const re = /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[rbfu]{0,2}"(?:\\.|[^"\\\n])*"|[rbfu]{0,2}'(?:\\.|[^'\\\n])*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/g;
+  let o = '', i = 0, m, prev = '';
+  while ((m = re.exec(src))) {
+    o += esc(src.slice(i, m.index)); i = re.lastIndex;
+    const t = esc(m[0]);
+    if (m[1]) o += `<span class="c1">${t}</span>`;
+    else if (m[2]) o += `<span class="s">${t}</span>`;
+    else if (m[3]) o += `<span class="mi">${t}</span>`;
+    else if (KW.has(m[4])) o += `<span class="k">${t}</span>`;
+    else if (prev === 'def' || prev === 'class') o += `<span class="nf">${t}</span>`;
+    else if (BI.has(m[4])) o += `<span class="nb">${t}</span>`;
+    else o += t;
+    if (m[4]) prev = m[4]; else if (!m[1]) prev = '';
+  }
+  return o + esc(src.slice(i));
+}
+
+/* ---------- report rendering ---------- */
+function blocksHTML(blocks){
+  return (blocks || []).map(b => {
+    const t = b.t || b.type;
+    if (t === 'h3') return `<h3>${fmt(b.x)}</h3>`;
+    if (t === 'p') return `<p>${fmt(b.x)}</p>`;
+    if (t === 'ul' || t === 'ol') return `<${t}>${(b.items||[]).map(x => `<li>${fmt(x)}</li>`).join('')}</${t}>`;
+    if (t === 'box') return `<div class="box b">${fmt(b.x)}</div>`;
+    if (t === 'eq') return `<div class="eqn">${esc(b.x)}</div>`;
+    if (t === 'code') return `<pre class="code">${hlPy(String(b.x||''))}</pre>`;
+    if (t === 'table') return `<table class="t"><tr>${(b.head||[]).map(h => `<th>${fmt(h)}</th>`).join('')}</tr>${(b.rows||[]).map(r => `<tr>${(r||[]).map(c => `<td>${fmt(c)}</td>`).join('')}</tr>`).join('')}</table>${b.cap ? `<div class="cap">${fmt(b.cap)}</div>` : ''}`;
+    return b.x ? `<p>${fmt(b.x)}</p>` : '';
+  }).join('');
+}
+function heroSVG(words){
+  const w = (words || []).slice(0, 6); while (w.length < 6) w.push('');
+  const pos = [[40,40],[40,105],[40,170],[450,40],[450,105],[450,170]];
+  const box = (x,y,t) => t ? `<rect x="${x}" y="${y}" width="150" height="42" rx="9" fill="#1b3a68" stroke="#3d6aa6"/><text x="${x+75}" y="${y+27}" text-anchor="middle" fill="#e6eef8" font-size="14" font-family="Cairo, sans-serif">${esc(t.length > 18 ? t.slice(0,17)+'…' : t)}</text>` : '';
+  const lines = pos.map(([x,y],i) => w[i] ? `<path d="M${i<3?x+150:x} ${y+21} L ${i<3?272:368} 115" stroke="#5fd3de" stroke-width="1.4" opacity=".6"/>` : '').join('');
+  return `<svg class="hero" viewBox="0 0 640 230" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d2850"/><stop offset="1" stop-color="#16407a"/></linearGradient></defs><rect width="640" height="230" rx="16" fill="url(#hg)"/>${lines}<circle cx="320" cy="115" r="62" fill="#1aa7b5" opacity=".15"/><circle cx="320" cy="115" r="46" fill="#1aa7b5" opacity=".3"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><circle cx="320" cy="100" r="16"/><path d="M296 140c4-14 13-20 24-20s20 6 24 20"/></g><g fill="#5fd3de"><circle cx="276" cy="80" r="4"/><circle cx="366" cy="82" r="4"/><circle cx="360" cy="152" r="4"/></g>${pos.map(([x,y],i) => box(x,y,w[i])).join('')}</svg>`;
+}
+function coverHTML(){
+  const m = readMeta(), o = S.outline || {};
+  const title = o.title || m.topic || 'عنوان حلقة البحث';
+  const sub = o.subtitle || (m.topic ? '' : 'يظهر العنوان الفرعي هنا بعد الكتابة');
+  const kw = o.keywords || (m.topic ? [] : ['الوكيل الذكي','قاعدة المعرفة','الاستدلال','Python','البيئة','القرار']);
+  const st = m.students || 'أسماء الطلاب';
+  return `<section class="cover"><div class="f1"><div class="f2">
+<img class="logo" src="${esc(logo())}" alt="">
+<div class="uni">${esc(m.uni || 'اسم الجامعة')}</div><div class="uni-en">${esc(m.uniEn || '')}</div>
+<div class="pill">حلقة بحث ${m.kind === 'theory' ? '' : 'تطبيقية '}في ${esc(m.course || 'الذكاء الاصطناعي')}</div>
+<h1>${esc(title)}</h1>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}
+${heroSVG(kw)}
+<table class="meta"><tr><td class="k">${st.includes('—') ? 'إعداد الطلاب' : 'إعداد'}</td><td class="v">${esc(st)}</td></tr><tr><td class="k">إشراف</td><td class="v">${esc(m.sup || '—')}</td></tr><tr><td class="k">العام الدراسي</td><td class="v">${esc(m.year || '')}</td></tr></table>
+</div></div></section>`;
+}
+function absHTML(){
+  if (S.abs) return S.abs;
+  const o = S.outline; if (!o) return '';
+  return (o.abstract || []).map(p => `<p>${fmt(p)}</p>`).join('') + `<div class="kw"><b>الكلمات المفتاحية:</b> ${esc((o.keywords||[]).join('، '))}.</div>`;
+}
+function chHTML(i){ return S.ch[i] ?? ''; }
+function refsHTML(){
+  const r = S.outline?.references || [];
+  return `<ol class="refs">${r.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+}
+function bodyHTML(edit){
+  const o = S.outline, ce = edit ? ' contenteditable="true"' : '';
+  if (!o) return '';
+  const chs = o.chapters || [];
+  const appendix = S.code && S.meta.kind !== 'theory';
+  let h = `<h2 class="plain first">الملخص</h2><div data-k="abs"${ce}>${absHTML()}</div>`;
+  h += `<h2 class="plain">فهرس المحتويات</h2><table class="toc">${chs.map((c,i) => `<tr><td class="num">${i+1}</td><td>${esc(c.title)}</td></tr>`).join('')}<tr><td class="num"></td><td>المراجع</td></tr>${appendix ? '<tr><td class="num"></td><td>الملحق: الكود الكامل</td></tr>' : ''}</table>`;
+  chs.forEach((c,i) => {
+    h += `<h2 class="ch np"><span class="n">${i+1}</span>${esc(c.title)}</h2>`;
+    if (edit) h += `<div class="chbar"><button type="button" data-re="${i}">أعد كتابة الفصل</button></div>`;
+    h += `<div data-k="${i}"${ce}>${chHTML(i) || (edit ? `<p class="empty">${S.busy ? 'يُكتب هذا الفصل الآن…' : 'لم يُكتب بعد'}</p>` : '')}</div>`;
+  });
+  h += `<h2 class="plain">المراجع</h2>${refsHTML()}`;
+  if (appendix) h += `<h2 class="plain">الملحق: الكود الكامل</h2><pre class="code full">${hlPy(S.code).split('\n').map((l,i) => `<span class="ln">${i+1}</span>${l}`).join('\n')}</pre>`;
+  return h;
+}
+function renderPaper(){
+  const p = $('#paper');
+  const body = bodyHTML(true);
+  p.innerHTML = `<div class="sheet cv">${coverHTML()}</div>` + (body ? `<div class="sheet rpt">${body}</div>` : `<div class="sheet"><p class="empty">اكتب الموضوع واضغط «اكتب الحلقة». يظهر الغلاف أعلاه بأسمائكم وأنتم تكتبون.</p></div>`);
+}
+let coverT;
+$('#f').addEventListener('input', e => {
+  if (e.target.type === 'file') return;
+  readMeta(); save();
+  clearTimeout(coverT); coverT = setTimeout(() => { const c = $('#paper .sheet.cv'); if (c) c.innerHTML = coverHTML(); }, 200);
+});
+$('#paper').addEventListener('input', e => {
+  const d = e.target.closest('[data-k]'); if (!d) return;
+  if (d.dataset.k === 'abs') S.abs = d.innerHTML; else S.ch[d.dataset.k] = d.innerHTML;
+  save();
+});
+$('#paper').addEventListener('paste', e => {
+  if (!e.target.closest('[contenteditable]')) return;
+  e.preventDefault();
+  document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+});
+$('#paper').addEventListener('click', e => {
+  const b = e.target.closest('[data-re]'); if (!b) return;
+  regenChapter(+b.dataset.re, b);
+});
+$('#logo').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { S.logo = String(r.result); $('#logoImg').src = logo(); save(); renderPaper(); };
+  r.readAsDataURL(f);
+});
+$('#logoReset').onclick = () => { S.logo = null; $('#logo').value = ''; $('#logoImg').src = logo(); save(); renderPaper(); };
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + b.dataset.v));
+});
+
+/* ---------- Claude ---------- */
+let sampleP = null, ctl = null;
+const getSample = () => sampleP || (sampleP = window.claude ? claude.use('sample') : Promise.resolve(null));
+const MSG = {not_granted:'لم يُسمح للصفحة باستخدام Claude. أعد تحميل الصفحة واضغط «سماح».', sampling_disabled:'Claude غير متاح لهذا الحساب.', rate_limited:'وصلت إلى حد الاستخدام مؤقتاً. انتظر قليلاً ثم أكمل.', session_expired:'انتهت الجلسة، سجّل الدخول من جديد.', refused:'رفض Claude هذا الطلب. جرّب صياغة أخرى للموضوع.', invalid_json:'جاء الرد بصيغة غير مكتملة. اضغط «أكمل» لإعادة المحاولة.', upstream_error:'انقطع الاتصال. اضغط «أكمل» لإعادة المحاولة.'};
+const showMsg = t => { const m = $('#msg'); m.textContent = t || ''; m.classList.toggle('on', !!t); };
+async function ask(prompt, opts = {}){
+  const sample = await getSample();
+  if (!sample) throw {code:'sampling_disabled'};
+  return sample.json(prompt, Object.assign({signal: ctl?.signal, modelTier:'default'}, opts));
+}
+async function askText(prompt, opts = {}){
+  const sample = await getSample();
+  if (!sample) throw {code:'sampling_disabled'};
+  return (await sample(prompt, Object.assign({signal: ctl?.signal, modelTier:'default'}, opts))).text;
+}
+
+const ctx = () => {
+  const m = S.meta, o = S.outline || {};
+  return `الموضوع: ${m.topic}\n${m.idea ? 'تفاصيل من الطلاب: ' + m.idea + '\n' : ''}المقرر: ${m.course}\nنوع الحلقة: ${m.kind === 'theory' ? 'نظرية بلا برمجة' : 'تطبيقية مع برنامج Python تعليمي'}\n${o.title ? 'العنوان: ' + o.title + '\nالفصول: ' + (o.chapters||[]).map((c,i) => (i+1) + '. ' + c.title + ' — ' + (c.brief||'')).join('\n') + '\n' : ''}`;
+};
+const isShort = () => S.meta.len !== 'full';
+const STYLE = 'اكتب بالعربية الفصحى بأسلوب أكاديمي جامعي واضح وبسيط يفهمه طالب سنة ثالثة، بجمل قصيرة وبلا حشو. اكتب المصطلحات الأجنبية بين قوسين بعد العربية عند أول ذكر، مثل: التعلم الآلي (Machine Learning). لا تخترع إحصاءات أو أرقام دراسات أو اقتباسات.';
+
+function outlinePrompt(){
+  const m = S.meta, app = m.kind !== 'theory', sh = isShort();
+  const plan = sh
+    ? `خطط الحلقة في ستة فصول قصيرة بهذا الترتيب، مع عناوين خاصة بالموضوع: 1 المقدمة ومشكلة البحث، 2 أهداف المشروع، 3 الإطار النظري (المفاهيم الأساسية فقط)، 4 ${app ? 'طريقة عمل النظام وبنيته' : 'منهجية البحث وآلية العمل'}، 5 ${app ? 'التنفيذ البرمجي والاختبار' : 'تطبيقات عملية ومقارنة'}، 6 الخلاصة والتطوير المستقبلي. الهدف حلقة قصيرة يسهل على الطالب فهمها وشرحها أمام اللجنة.`
+    : `خطط الحلقة في عشرة فصول بهذا الترتيب تقريباً، مع عناوين خاصة بالموضوع: 1 المقدمة، 2 مشكلة البحث، 3 أهداف المشروع، 4 الإطار النظري، 5 ${app ? 'منهجية العمل وبنية النظام' : 'منهجية البحث'}، 6 فصل جوهري خاص بالموضوع (مثل الخوارزمية أو النموذج أو آلية العمل)، 7 ${app ? 'التنفيذ البرمجي' : 'دراسة حالة أو تطبيقات عملية'}، 8 ${app ? 'الاختبار العملي' : 'مقارنة وتحليل'}، 9 التقييم وحدود النموذج، 10 الخلاصة والتطوير المستقبلي.`;
+  return `أنت أستاذ جامعي تخطط حلقة بحث جامعية لطلاب.\n${ctx()}\n${STYLE}\n\n${plan}\n${app ? `صمّم فكرة برنامج Python تعليمي ${sh ? 'صغير جداً وسهل الشرح' : 'بسيط'} يمكن عرضه أمام اللجنة: يعمل في الطرفية بلا مكتبات خارجية، على بيانات وهمية صغيرة مكتوبة داخل الكود، ويُظهر خطوات عمله.` : ''}\nالمراجع: ${sh ? '4 إلى 5' : '6 إلى 8'} مراجع حقيقية مشهورة أنت متأكد من وجودها (كتب جامعية معروفة وأوراق أساسية في المجال)، بصيغة APA، بلا روابط وبلا DOI. لا تخترع مرجعاً.\n\nأجب بـ JSON فقط بهذا الشكل:\n{"title":"عنوان الحلقة بالعربية","subtitle":"سطر يشرح ما ينجزه المشروع","abstract":[${sh ? '"فقرة واحدة من 70 إلى 100 كلمة"' : '"فقرة أولى من 80 إلى 110 كلمات","فقرة ثانية من 60 إلى 90 كلمة"'}],"keywords":["${sh ? '4 إلى 6' : '6 إلى 8'} كلمات مفتاحية قصيرة"],"chapters":[{"title":"المقدمة","brief":"ما يغطيه الفصل في جملة","sections":["عنوان فرعي","..."]}],"references":["..."],"program":"${app ? 'وصف دقيق للبرنامج: مدخلاته، خطواته، مخرجاته، والسيناريوهات التجريبية الثلاثة التي يشغّلها' : ''}"}\n${sh ? 'لكل فصل من 2 إلى 3 عناوين فرعية فقط.' : 'لكل فصل من 2 إلى 6 عناوين فرعية (الفصل الأول والأخير يكفيهما 2 إلى 3).'}`;
+}
+function codePrompt(){
+  const o = S.outline, sh = isShort();
+  return `اكتب برنامج Python 3 كاملاً في ملف واحد لهذا المشروع الجامعي.\n${ctx()}\nفكرة البرنامج: ${o.program || o.subtitle}\n\nالشروط:\n- مكتبة Python القياسية فقط، بلا أي مكتبة خارجية.\n- لا تستخدم input() إطلاقاً: يشغّل البرنامج ${sh ? 'سيناريوهين أو ثلاثة' : 'ثلاثة سيناريوهات'} تجريبية مكتوبة داخله ويطبع خطوات العمل والنتيجة لكل منها.\n- لا تستخدم time.sleep.\n- كل ما يُطبع بالإنجليزية، والتعليقات بالإنجليزية.\n- ابدأ بـ:\nimport sys\ntry:\n    sys.stdout.reconfigure(encoding="utf-8")\nexcept Exception:\n    pass\n- إذا استخدمت random فثبّت البذرة random.seed(42) لتكون النتيجة ثابتة.\n- كود واضح للطلاب: دوال قصيرة بأسماء معبرة، ${sh ? 'من 50 إلى 100 سطر، بلا أصناف معقدة، يستطيع الطالب شرحه سطراً سطراً' : 'من 90 إلى 200 سطر'}، مع docstring لكل دالة رئيسية.\n- استدعاء main() في النهاية داخل if __name__ == "__main__".\n- مخرجات مختصرة (أقل من ${sh ? 40 : 70} سطراً).\n\nأعد الكود فقط داخل كتلة \`\`\`python واحدة، بلا أي شرح.`;
+}
+function chapterPrompt(i){
+  const o = S.outline, c = o.chapters[i], app = S.meta.kind !== 'theory', n = o.chapters.length, sh = isShort();
+  const edge = i === 0 || i === n - 1;
+  const isImpl = /تنفيذ|برمج/.test(c.title), isTest = /اختبار/.test(c.title) || (!sh && i === 7);
+  let extra = '';
+  if (app && S.code && (isImpl || isTest || /بنية|منهج|خوارزم|آلية|طريقة عمل/.test(c.title + c.brief))) extra += `\nكود البرنامج الفعلي للمشروع (استشهد بمقاطع قصيرة منه حرفياً عند الحاجة، ولا تخترع دوالاً غير موجودة فيه):\n\`\`\`python\n${S.code.slice(0, 14000)}\n\`\`\`\n`;
+  if (app && isTest) extra += S.out ? `\nهذه نتيجة التشغيل الحقيقية للبرنامج (استخدمها كما هي، ضع منها مقطعاً قصيراً في كتلة code، ولا تغيّر أرقامها):\n${S.out.slice(0, 5000)}\n` : `\nلا توجد نتيجة تشغيل بعد: صف طريقة الاختبار والحالات المتوقعة فقط، ولا تخترع مخرجات أو أرقاماً.\n`;
+  const len = sh ? (edge ? 'من 150 إلى 250' : 'من 250 إلى 400') : (edge ? 'من 300 إلى 450' : 'من 450 إلى 750');
+  const tbl = sh ? 'استعمل جدولاً صغيراً أو قائمة نقطية حين يوضح ذلك الفكرة، ولا تُكثر.' : 'استعمل جدولاً واحداً على الأقل حين يفيد (مقارنة، خطوات، مكونات)، وقائمة نقطية حين تفيد.';
+  return `أنت تكتب فصلاً واحداً من حلقة بحث جامعية${sh ? ' مختصرة، هدفها أن يفهمها الطالب ويشرحها بسهولة' : ''}.\n${ctx()}\n${STYLE}\n${extra}\nاكتب الآن الفصل رقم ${i+1}: «${c.title}».\nما يغطيه: ${c.brief || ''}\nعناوينه الفرعية مرقمة هكذا: ${(c.sections||[]).map((s,j) => (i+1) + '.' + (j+1) + ' ' + s).join('، ')}.\nالطول: ${len} كلمة. ${tbl} ${edge ? 'يمكن أن يبدأ الفصل بفقرة قبل أول عنوان فرعي.' : ''}\n\nأجب بـ JSON فقط: {"blocks":[...]} حيث كل عنصر واحد من:\n{"t":"h3","x":"${i+1}.1 عنوان فرعي"}\n{"t":"p","x":"فقرة، ويمكن تمييز كلمة بـ **نجمتين**"}\n{"t":"ul","items":["..."]}\n{"t":"ol","items":["..."]}\n{"t":"table","head":["..",".."],"rows":[["..",".."]],"cap":"جدول ${i+1}-1: وصف الجدول"}\n{"t":"box","x":"ملاحظة مهمة قصيرة"}\n{"t":"eq","x":"معادلة بصيغة نصية"}\n{"t":"code","x":"مقطع Python قصير"}`;
+}
+function slidesPrompt(){
+  const o = S.outline;
+  const sum = (o.chapters||[]).map((c,i) => `${i+1}. ${c.title}: ${(c.sections||[]).join('، ')}`).join('\n');
+  return `حضّر شرائح عرض تقديمي لحلقة بحث جامعية مدته ${isShort() ? '5 إلى 7' : '10'} دقائق.\n${ctx()}\nالملخص: ${(o.abstract||[]).join(' ')}\nالفصول:\n${sum}\n${S.out ? 'نتيجة تشغيل البرنامج:\n' + S.out.slice(0,1500) : ''}\n\nأجب بـ JSON فقط: مصفوفة من ${isShort() ? '6 إلى 8' : '9 إلى 12'} شريحة (بعد شريحة الغلاف التي تُصنع تلقائياً)، كل شريحة {"title":"عنوان قصير","bullets":["3 إلى 5 نقاط، كل نقطة أقل من 14 كلمة"]}. آخر شريحة: شكراً لحسن الإصغاء مع نقطتين للأسئلة.`;
+}
+
+/* ---------- steps UI ---------- */
+function setSteps(list){ $('#steps').innerHTML = list.map(s => `<li id="st-${s[0]}">${esc(s[1])}</li>`).join(''); }
+function step(id, cls, txt){ const li = $('#st-' + id); if (!li) return; li.className = cls; if (txt) li.textContent = txt; }
+const running = on => { S.busy = on; $('#go').disabled = on; $('#stop').hidden = !on; $('#go').textContent = on ? 'يكتب الوكيل…' : (S.outline && Object.keys(S.ch).length < (S.outline.chapters||[]).length ? 'أكمل الحلقة' : 'اكتب الحلقة'); };
+$('#stop').onclick = () => ctl?.abort();
+
+function extractCode(t){ const m = t.match(/```(?:python|py)?\s*\n([\s\S]*?)```/); return (m ? m[1] : t).replace(/\s+$/, '') + '\n'; }
+
+/* ---------- python runner (Pyodide, loaded on first run) ---------- */
+const PYO_CDN = 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/';
+const PYO_LOCAL = (() => { try { return new URL('pyodide/', location.href).href; } catch { return PYO_CDN; } })();
+const withTimeout = (p, ms, what) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(what + ' took too long')), ms))]);
+let pyP = null;
+function loadFrom(base){
+  return new Promise((res, rej) => {
+    const go = () => loadPyodide({indexURL: base, ...(base === PYO_LOCAL ? {stdLibURL: new URL('/_blob/8d126d26127255f8f4d0bd78fe2f22bd', location.href).href} : {}), stdin: () => { throw new Error('input() is not supported here'); }}).then(res, rej);
+    if (window.loadPyodide) return go();
+    const sc = document.createElement('script'); sc.src = base + 'pyodide.js';
+    sc.onload = go; sc.onerror = () => { sc.remove(); rej(new Error('pyodide.js could not be downloaded from ' + base)); };
+    document.head.append(sc);
+  });
+}
+function loadPy(){
+  if (pyP) return pyP;
+  pyP = withTimeout(loadFrom(PYO_LOCAL), 120000, 'Loading Python')
+    .catch(() => withTimeout(loadFrom(PYO_CDN), 90000, 'Loading Python'))
+    .catch(e => { pyP = null; throw e; });
+  return pyP;
+}
+const GUARD = `import sys as _s
+_n = [0]
+def _t(f, e, a):
+    if e == 'line':
+        _n[0] += 1
+        if _n[0] > 3000000:
+            raise RuntimeError('Stopped: the program ran too long (possible infinite loop)')
+    return _t
+_s.settrace(_t)
+`;
+async function runPy(code){
+  let py;
+  try { py = await loadPy(); }
+  catch (e) { return {ok:false, env:true, out:'Python could not load in this browser: ' + (e?.message || e) + '\nRun the file on your computer and paste the output here.'}; }
+  let out = '';
+  py.setStdout({batched: s => out += s + '\n'}); py.setStderr({batched: s => out += s + '\n'});
+  try {
+    const g = py.toPy({'__name__': '__main__'});
+    py.runPython(GUARD, {globals: g});
+    await py.runPythonAsync(code, {globals: g});
+    py.runPython('import sys; sys.settrace(None)');
+    return {ok:true, out};
+  } catch (e) {
+    try { py.runPython('import sys; sys.settrace(None)'); } catch {}
+    const msg = String(e?.message || e).split('\n').filter(l => !/File "\/lib\/python|_pyodide|pyodide\.|CodeRunner|coroutine = eval|^\s*\^+\s*$/.test(l)).join('\n');
+    return {ok:false, out: out + '\n' + msg};
+  }
+}
+async function runCode(){
+  const code = $('#code').value; S.code = code;
+  $('#out').value = pyP ? 'Running…' : 'Loading Python (about 10 MB, first time only)…';
+  const r = await runPy(code);
+  const out = r.out.trim();
+  $('#out').value = out; $('#fixBtn').hidden = r.ok || r.env;
+  if (r.ok) S.out = out; save();
+  return r;
+}
+$('#runBtn').onclick = async () => { $('#runBtn').disabled = true; await runCode(); $('#runBtn').disabled = false; renderPaper(); };
+$('#out').addEventListener('input', () => { S.out = $('#out').value.trim(); save(); });
+$('#code').addEventListener('input', () => { S.code = $('#code').value; save(); });
+$('#fixBtn').onclick = async () => {
+  const b = $('#fixBtn'); b.disabled = true; b.textContent = 'يصلح الكود…'; ctl = new AbortController();
+  try {
+    const t = await askText(`هذا برنامج Python فيه خطأ عند التشغيل. أصلحه مع الحفاظ على فكرته وشروطه (مكتبة قياسية فقط، بلا input()، مخرجات بالإنجليزية).\n\n\`\`\`python\n${S.code}\n\`\`\`\n\nالخطأ:\n${$('#out').value.slice(-3000)}\n\nأعد الكود كاملاً فقط داخل كتلة \`\`\`python واحدة.`, {cache:false});
+    $('#code').value = S.code = extractCode(t); save(); await runCode(); renderPaper();
+  } catch (e) { showMsg(MSG[e.code] || 'تعذر الإصلاح.'); }
+  b.disabled = false; b.textContent = 'اطلب إصلاح الخطأ';
+};
+$('#cpCode').onclick = () => copy($('#code').value);
+
+/* ---------- pipeline ---------- */
+async function pool(items, n, fn){ let k = 0; await Promise.all(Array.from({length: Math.min(n, items.length)}, async () => { while (k < items.length) { const it = items[k++]; await fn(it); } })); }
+
+$('#f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = readMeta(); if (!m.topic) return;
+  const same = S.outline && S.topicUsed === m.topic + '|' + m.kind + '|' + m.idea + '|' + m.len;
+  if (!same) { S.outline = null; S.code = ''; S.out = ''; S.ch = {}; S.abs = null; S.slides = null; }
+  S.topicUsed = m.topic + '|' + m.kind + '|' + m.idea + '|' + m.len;
+  const app = m.kind !== 'theory';
+  setSteps([['o','تخطيط الحلقة والفصول'], ...(app ? [['c','كتابة برنامج Python'],['r','تشغيل البرنامج']] : []), ['ch',`كتابة الفصول (0 من ${m.len === 'full' ? 10 : 6})`], ['s','كتابة شرائح العرض']]);
+  showMsg(''); ctl = new AbortController(); running(true);
+  try {
+    if (!S.outline) {
+      step('o','run');
+      const o = await ask(outlinePrompt());
+      if (!o || !Array.isArray(o.chapters) || o.chapters.length < 4) throw {code:'invalid_json'};
+      S.outline = o; save();
+    }
+    step('o','ok'); renderPaper();
+    if (app) {
+      if (!S.code) { step('c','run'); $('#code').value = S.code = extractCode(await askText(codePrompt())); save(); }
+      $('#code').value = S.code; step('c','ok');
+      if (!S.out) {
+        step('r','run','تشغيل البرنامج (تحميل Python أول مرة يأخذ دقيقة)');
+        const r = await runCode();
+        step('r', r.ok ? 'ok' : 'bad', r.ok ? 'تشغيل البرنامج' : (r.env ? 'تعذر التشغيل هنا، شغّله على جهازك والصق النتيجة' : 'ظهر خطأ في التشغيل، راجع تبويب البرنامج'));
+      } else step('r','ok');
+      $('#out').value = S.out || $('#out').value;
+    }
+    const chs = S.outline.chapters; const todo = chs.map((_,i) => i).filter(i => !S.ch[i]);
+    let done = chs.length - todo.length;
+    step('ch','run',`كتابة الفصول (${done} من ${chs.length})`);
+    renderPaper();
+    await pool(todo, 3, async i => {
+      if (ctl.signal.aborted) return;
+      const r = await ask(chapterPrompt(i));
+      S.ch[i] = blocksHTML(r.blocks || r); save(); done++;
+      step('ch','run',`كتابة الفصول (${done} من ${chs.length})`);
+      const d = $(`#paper [data-k="${i}"]`); if (d) d.innerHTML = S.ch[i]; else renderPaper();
+    });
+    step('ch','ok',`كتابة الفصول (${chs.length} من ${chs.length})`);
+    step('s','run'); await makeSlides(); step('s','ok');
+    showMsg('اكتملت الحلقة. راجعها وعدّلها ثم انتقل إلى تبويب «التنزيل».');
+  } catch (err) {
+    const li = document.querySelector('#steps li.run'); if (li) li.className = 'bad';
+    if (err?.code !== 'cancelled') showMsg((MSG[err?.code] || 'حدث خطأ غير متوقع.') + ' ما كُتب محفوظ، واضغط «أكمل الحلقة» للمتابعة.');
+    else showMsg('توقف الوكيل. ما كُتب محفوظ، واضغط «أكمل الحلقة» للمتابعة.');
+  }
+  running(false); renderPaper();
+});
+
+async function regenChapter(i, b){
+  if (S.busy) return;
+  b.disabled = true; b.textContent = 'يُعاد كتابته…'; ctl = new AbortController();
+  try { const r = await ask(chapterPrompt(i), {cache:false}); S.ch[i] = blocksHTML(r.blocks || r); save(); renderPaper(); }
+  catch (e) { showMsg(MSG[e.code] || 'تعذرت إعادة الكتابة.'); b.disabled = false; b.textContent = 'أعد كتابة الفصل'; }
+}
+$('#redoTest').onclick = () => {
+  if (!S.outline) return;
+  const cs = S.outline.chapters; let i = cs.findIndex(c => /اختبار/.test(c.title)); if (i < 0) i = cs.findIndex(c => /تنفيذ|برمج/.test(c.title)); const idx = i < 0 ? Math.min(7, cs.length - 2) : i;
+  document.querySelector('.tabs button[data-v=rep]').click();
+  const b = document.querySelector(`[data-re="${idx}"]`); if (b) { b.scrollIntoView({block:'center'}); regenChapter(idx, b); }
+};
+
+async function makeSlides(){
+  const r = await ask(slidesPrompt(), {cache:false});
+  S.slides = (Array.isArray(r) ? r : r.slides || []).filter(s => s && s.title); save(); renderDeckPrev();
+}
+function renderDeckPrev(){
+  if (!S.slides?.length) return;
+  $('#deckPrev').innerHTML = S.slides.map(s => `<div><b>${esc(s.title)}</b>${(s.bullets||[]).map(esc).join('<br>')}</div>`).join('');
+}
+$('#deckGen').onclick = async () => {
+  if (!S.outline || S.busy) return; const b = $('#deckGen'); b.disabled = true; b.textContent = 'يكتب الشرائح…'; ctl = new AbortController();
+  try { await makeSlides(); } catch (e) { showMsg(MSG[e.code] || 'تعذرت كتابة الشرائح.'); }
+  b.disabled = false; b.textContent = 'اكتب الشرائح من جديد';
+};
+
+/* ---------- topic suggestions ---------- */
+$('#sugg').onclick = async () => {
+  const b = $('#sugg'); b.disabled = true; b.textContent = 'يفكر…'; ctl = new AbortController();
+  try {
+    const m = readMeta();
+    const r = await ask(`اقترح 6 مواضيع لحلقة بحث جامعية في مقرر «${m.course || 'الذكاء الاصطناعي'}» ${m.kind === 'theory' ? '' : 'يمكن تنفيذ كل منها ببرنامج Python بسيط يعمل في الطرفية'}. مواضيع بسيطة، ممتعة، سهلة العرض أمام اللجنة، ومتنوعة. ${m.topic ? 'قريبة من اهتمام الطالب: ' + m.topic : ''}\nأجب بـ JSON فقط: مصفوفة نصوص، كل نص عنوان قصير بالعربية (أقل من 10 كلمات).`, {modelTier:'quick', cache:false});
+    $('#chips').innerHTML = (Array.isArray(r) ? r : []).slice(0, 8).map(t => `<button type="button">${esc(t)}</button>`).join('');
+  } catch (e) { showMsg(MSG[e.code] || 'تعذر الاقتراح.'); }
+  b.disabled = false; b.textContent = 'اقترح مواضيع أخرى';
+};
+$('#chips').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#topic').value = b.textContent; readMeta(); save(); renderPaper(); };
+
+/* ---------- exports ---------- */
+const FONTS = '<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">';
+const titleOf = () => S.outline?.title || S.meta.topic || 'حلقة بحث';
+function reportDoc(){
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titleOf())}</title>${FONTS}<style>body{font-family:'Cairo',sans-serif;background:#e9eef6}.doc{background:#fff;max-width:210mm;margin:20px auto;padding:20mm 18mm}.pbtn{position:fixed;top:14px;left:14px;background:#1aa7b5;color:#05232a;border:0;border-radius:10px;padding:10px 18px;font:700 16px Cairo,sans-serif;cursor:pointer;z-index:9}@media print{body{background:#fff}.doc{margin:0;padding:0;max-width:none}.pbtn{display:none}}${REPORT_CSS}</style></head><body><button class="pbtn" onclick="print()">طباعة / حفظ PDF</button><div class="doc paper">${coverHTML()}${bodyHTML(false)}</div></body></html>`;
+}
+function deckDoc(){
+  const m = S.meta, o = S.outline || {};
+  const slides = [`<section class="s cv"><img src="${esc(logo())}" alt=""><div class="u">${esc(m.uni)}</div><h1>${esc(o.title || m.topic)}</h1><p class="sub">${esc(o.subtitle || '')}</p><p class="who">${esc(m.students)}<br><span>إشراف: ${esc(m.sup)}</span></p></section>`]
+    .concat((S.slides || []).map((s,i) => `<section class="s"><div class="num">${i+1}</div><h2>${esc(s.title)}</h2><ul>${(s.bullets||[]).map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`));
+  if (S.out) slides.splice(slides.length - 1, 0, `<section class="s"><h2>تشغيل البرنامج</h2><pre>${esc(S.out.split('\n').slice(0, 22).join('\n'))}</pre></section>`);
+  return `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(o.title || m.topic)} — عرض</title>${FONTS}<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#071428;font-family:Cairo,sans-serif;color:#e6eef8}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:100vh}
+.s{flex:0 0 100vw;height:100vh;scroll-snap-align:start;padding:7vh 8vw;background:radial-gradient(circle at 15% 85%,#16407a 0,#0d2850 45%,#0a1d3a 100%);display:flex;flex-direction:column;justify-content:center;position:relative}
+h1{font-size:clamp(30px,5vw,60px);line-height:1.2;margin:10px 0}h2{font-size:clamp(26px,3.6vw,46px);color:#5fd3de;margin:0 0 3vh;border-bottom:3px solid #1aa7b5;padding-bottom:1vh}
+ul{font-size:clamp(18px,2.2vw,28px);line-height:1.8;padding-right:1.2em}li::marker{color:#1aa7b5}
+.cv{text-align:center;align-items:center}.cv img{width:110px;background:#fff;border-radius:50%;padding:8px}.u{color:#9fb6d6;font-size:20px;margin-top:10px}.sub{color:#5fd3de;font-size:clamp(17px,2vw,24px)}.who{font-size:22px;margin-top:4vh}.who span{color:#9fb6d6;font-size:18px}
+.num{position:absolute;top:4vh;left:5vw;color:#3d6aa6;font-size:20px}
+pre{direction:ltr;text-align:left;background:#0f1b2e;border:1px solid #24385a;border-radius:12px;padding:18px;font:clamp(12px,1.3vw,16px)/1.5 'JetBrains Mono',monospace;color:#6be0a8;overflow:auto;max-height:68vh;white-space:pre-wrap}
+nav{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px}nav button{width:48px;height:48px;border-radius:50%;border:1px solid #3d6aa6;background:#0d2850cc;color:#fff;font-size:22px;cursor:pointer}
+</style></head><body><div class="deck" id="d">${slides.join('')}</div><nav><button id="n">‹</button><button id="p">›</button></nav><script>
+const d=document.getElementById('d'),go=k=>{const w=d.clientWidth,i=Math.round(Math.abs(d.scrollLeft)/w)+k;const s=d.children[Math.max(0,Math.min(d.children.length-1,i))];s.scrollIntoView({behavior:'smooth',inline:'start'})};
+document.getElementById('n').onclick=()=>go(1);document.getElementById('p').onclick=()=>go(-1);
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(1)}if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(-1)}});
+<\/script></body></html>`;
+}
+const pyName = () => 'seminar_' + (S.outline?.title ? 'project' : 'code') + '.py';
+function readMd(){
+  const m = S.meta, o = S.outline || {}, app = m.kind !== 'theory' && S.code;
+  let t = `# ${o.title || m.topic}\n\n${o.subtitle ? '**' + o.subtitle + '**\n\n' : ''}${(o.abstract || [])[0] || ''}\n\n---\n\n`;
+  if (app) t += `## التشغيل\n\nالمتطلبات: Python 3.7 أو أحدث، ولا يحتاج أي مكتبات خارجية.\n\n\`\`\`bash\n# Windows\npython ${pyName()}\n\n# Linux / macOS\npython3 ${pyName()}\n\`\`\`\n\nفي VS Code: افتح Terminal بالضغط على \`\` Ctrl+\` \`\` ثم نفّذ الأمر.\n\n---\n\n` + (S.out ? `## مثال على التشغيل\n\n\`\`\`\n${S.out}\n\`\`\`\n\n---\n\n` : '');
+  t += `## محتوى الحلقة\n\n${(o.chapters || []).map((c,i) => `${i+1}. ${c.title}`).join('\n')}\n\n---\n\n## الملفات\n\n| الملف | الوصف |\n|---|---|\n| \`تقرير حلقة البحث.html\` | التقرير الكامل، يُطبع إلى PDF من المتصفح |\n| \`العرض التقديمي.html\` | شرائح العرض |\n${app ? `| \`${pyName()}\` | البرنامج |\n` : ''}| \`read.md\` | هذا الملف |\n\n---\n\n**إعداد:** ${m.students}  \n**إشراف:** ${m.sup}  \n**${m.uni}** — ${m.year}\n`;
+  return t;
+}
+let dlP = null; const getDl = () => dlP || (dlP = window.claude ? claude.use('downloads') : Promise.resolve(null));
+async function saveFile(filename, data){
+  const dl = await getDl();
+  if (!dl) { $('#dlNote').textContent = 'التنزيل غير متاح في هذا العرض. استخدم أزرار النسخ، أو افتح الصفحة من حسابك في claude.ai.'; return; }
+  try { await dl.save({filename, data}); $('#dlNote').textContent = ''; }
+  catch (e) { if (e.code !== 'declined') $('#dlNote').textContent = 'تعذر التنزيل الآن، جرّب بعد لحظات أو استخدم زر النسخ.'; }
+}
+async function copy(t){ try { await navigator.clipboard.writeText(t); $('#dlNote').textContent = 'نُسخ. الصقه في ملف نصي واحفظه بالامتداد المناسب.'; } catch { $('#dlNote').textContent = 'تعذر النسخ في هذا المتصفح.'; } }
+const ready = () => { if (!S.outline) { $('#dlNote').textContent = 'اكتب الحلقة أولاً.'; return false; } return true; };
+document.querySelectorAll('[data-dl]').forEach(b => b.onclick = async () => {
+  if (!ready()) return; const k = b.dataset.dl;
+  if (k === 'report') return saveFile('تقرير حلقة البحث.html', reportDoc());
+  if (k === 'deck') return saveFile('العرض التقديمي.html', deckDoc());
+  if (k === 'md') return saveFile('read.md', readMd());
+  if (!window.JSZip) { $('#dlNote').textContent = 'تعذر تحميل أداة الضغط. نزّل الملفات واحداً واحداً.'; return; }
+  const z = new JSZip(), f = z.folder('حلقة-البحث');
+  f.file('تقرير حلقة البحث.html', reportDoc()); f.file('العرض التقديمي.html', deckDoc()); f.file('read.md', readMd());
+  if (S.code && S.meta.kind !== 'theory') f.file(pyName(), S.code);
+  saveFile('حلقة-البحث.zip', await z.generateAsync({type:'blob'}));
+});
+document.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { if (!ready()) return; const k = b.dataset.cp; copy(k === 'report' ? reportDoc() : k === 'deck' ? deckDoc() : readMd()); });
+
+/* ---------- init ---------- */
+$('#code').value = S.code || ''; $('#out').value = S.out || '';
+renderPaper(); renderDeckPrev(); running(false);
+getSample().then(s => { if (!s) { showMsg('هذه الصفحة تحتاج حساب Claude: افتحها من claude.ai وسجّل الدخول لتعمل الكتابة.'); } });
+}
+</script>
+</body>
+</html>

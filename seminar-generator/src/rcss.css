@@ -1,0 +1,43 @@
+.paper *{box-sizing:border-box}
+.paper{font-family:'Cairo',sans-serif;color:#1b2433;line-height:1.95;--rn:#0d2850;--rb:#1d4f9c;--rc:#1aa7b5;--rl:#d7deea;--rs:#f3f6fb}
+.paper .en{direction:ltr;unicode-bidi:isolate}
+.paper code{font-family:'JetBrains Mono',monospace;font-size:.86em;direction:ltr;unicode-bidi:isolate;background:#eef2f8;color:#12325f;padding:0 5px;border-radius:4px}
+.paper .cover{text-align:center}
+.paper .f1{border:2px solid var(--rn);border-radius:14px;padding:5px;height:100%}
+.paper .f2{border:1.2px solid var(--rc);border-radius:10px;padding:12mm 12mm 8mm;display:flex;flex-direction:column;align-items:center;min-height:250mm;height:100%}
+.paper img.logo{width:34mm;max-width:130px}
+.paper .uni{font-weight:800;font-size:1.5em;color:var(--rn);margin-top:4px;line-height:1.4}
+.paper .uni-en{font-size:.75em;letter-spacing:3px;color:#445;line-height:1.2}
+.paper .pill{margin-top:18px;border:1px solid #c9d6e8;background:#f2f6fb;border-radius:30px;padding:3px 24px;color:var(--rb);font-size:.92em}
+.paper .cover h1{font-size:clamp(24px,4.2vw,34px);font-weight:800;color:var(--rn);margin:16px 0 0;line-height:1.45}
+.paper .sub{color:var(--rc);font-size:1.05em;margin-top:2px;line-height:1.6}
+.paper .hero{margin-top:16px;width:100%;height:auto;direction:ltr}
+.paper table.meta{width:86%;margin-top:auto;padding-top:20px;border-collapse:collapse;font-size:.95em}
+.paper table.meta td{border-bottom:1px solid #d5dbe6;padding:7px 6px;text-align:right}
+.paper table.meta td.k{color:#555;width:32%}.paper table.meta td.v{font-weight:700;color:#111}
+.paper h2.ch{display:flex;align-items:center;gap:12px;font-size:1.6em;font-weight:800;color:var(--rn);border-bottom:2.5px solid var(--rn);padding-bottom:6px;margin:34px 0 14px;line-height:1.5}
+.paper h2.ch .n{display:inline-flex;width:32px;height:32px;flex:none;align-items:center;justify-content:center;background:var(--rn);color:#fff;border-radius:6px;font-size:.7em}
+.paper h2.plain{font-size:1.5em;font-weight:800;color:var(--rn);margin:34px 0 14px}
+.paper h2.first{margin-top:0}
+.paper h3{font-size:1.15em;font-weight:700;color:var(--rb);margin:18px 0 6px;line-height:1.5}
+.paper p{margin:4px 0 9px;text-align:justify}
+.paper ul,.paper ol{margin:4px 0 10px;padding-right:24px}
+.paper li{margin:2px 0}
+.paper table.t{width:100%;border-collapse:collapse;font-size:.89em;margin:8px 0 2px;line-height:1.65}
+.paper table.t th{background:var(--rn);color:#fff;font-weight:700;padding:7px 8px;text-align:right}
+.paper table.t td{border-bottom:1px solid var(--rl);padding:6px 8px;vertical-align:top}
+.paper table.t tr:nth-child(even) td{background:var(--rs)}
+.paper .cap{text-align:center;color:#5a6475;font-size:.82em;margin:4px 0 14px}
+.paper .box{background:#eef5ff;border-right:4px solid var(--rb);padding:8px 14px;border-radius:6px;margin:10px 0;font-size:.92em}
+.paper .eqn{direction:ltr;text-align:center;font-family:'JetBrains Mono',monospace;background:var(--rs);border:1px solid var(--rl);border-radius:8px;padding:8px;margin:8px 0}
+.paper pre.code{direction:ltr;text-align:left;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.55;background:#f6f8fb;color:#1b2433;border:1px solid var(--rl);border-left:4px solid var(--rb);border-radius:6px;padding:9px 12px;white-space:pre-wrap;overflow-x:auto;margin:8px 0}
+.paper pre.code.full{font-size:11px;border-left-width:1px}
+.paper pre.code .ln{color:#9aa5b5;user-select:none;display:inline-block;width:30px}
+.paper pre .k{color:#1d4f9c;font-weight:bold}.paper pre .s{color:#0e7a55}.paper pre .c1{color:#8a94a6;font-style:italic}.paper pre .nf{color:#a2441a}.paper pre .mi{color:#a04ad0}.paper pre .nb{color:#0d7c8c}
+.paper .toc{width:100%;border-collapse:collapse;font-size:1.02em}
+.paper .toc td{padding:8px 4px;border-bottom:1px dotted #b9c3d3}
+.paper .toc td.num{width:34px;color:var(--rn);font-weight:700}
+.paper .kw{font-size:.92em;color:#444;border-top:1px solid var(--rl);padding-top:8px;margin-top:14px}
+.paper ol.refs li{margin:6px 0;text-align:left;direction:ltr;unicode-bidi:plaintext}
+@page{size:A4;margin:20mm 18mm}
+@media print{.paper{font-size:11.6pt}.paper .cover{height:255mm;overflow:hidden;break-after:page}.paper .hero{max-height:70mm}.paper .f2{min-height:0}.paper h2.ch.np,.paper h2.plain{break-before:page;margin-top:0}.paper h2.first{break-before:auto}.paper h2,.paper h3{break-after:avoid}.paper table.t tr,.paper .box,.paper pre.code:not(.full){break-inside:avoid}.chbar{display:none}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
