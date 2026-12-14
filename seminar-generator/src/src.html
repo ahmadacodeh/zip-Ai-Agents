@@ -86,8 +86,9 @@ REPORTCSS
 <input type="text" id="topic" placeholder="مثال: وكيل ذكي لتصنيف الرسائل المزعجة" required>
 <div class="row" style="margin-top:6px"><button type="button" class="btn sm" id="sugg">اقترح لي مواضيع</button><span></span></div>
 <div class="chips" id="chips"></div>
-<label for="idea">فكرة أو تفاصيل إضافية <small>(اختياري)</small></label>
-<textarea id="idea" placeholder="مثلاً: نستخدم خوارزمية البحث A*، أو نطبّق على بيانات طلاب وهمية"></textarea>
+<label for="idea">توجيهات للوكيل <small>(اختياري، يمكن تركها فارغة)</small></label>
+<p class="note" style="margin:0 0 6px">اكتب هنا أي طلب خاص تريد أن يلتزم به الوكيل في الفصول والكود. إذا تركتها فارغة يختار الوكيل الفكرة بنفسه.</p>
+<textarea id="idea" placeholder="مثلاً: استخدم خوارزمية A*، أو طبّق على بيانات طلاب وهمية، أو قارن بين طريقتين"></textarea>
 <div class="row">
 <div><label for="course">المقرر</label><input type="text" id="course" value="الذكاء الاصطناعي"></div>
 <div><label for="kind">نوع الحلقة</label><select id="kind"><option value="app">تطبيقية مع برنامج Python</option><option value="theory">نظرية بلا برمجة</option></select></div>
