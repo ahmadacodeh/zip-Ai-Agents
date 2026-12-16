@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مولّد حلقات البحث</title>
-<meta name="claude:search" content="وكيل ذكي يكتب حلقة بحث جامعية كاملة باللغة العربية من موضوع يكتبه الطالب: غلاف، ملخص، فهرس، فصول مرقمة (مختصرة أو كاملة)، مراجع، وبرنامج Python يُشغَّل داخل المتصفح. يملأ الطالب الموضوع والأسماء والمشرف والجامعة، ثم يعدّل النص وينزّل التقرير والعرض التقديمي والكود. تصميم كحلي وسماوي بورقة A4 بيضاء.">
+<meta name="claude:search" content="وكيل ذكي يكتب حلقة بحث جامعية كاملة باللغة العربية من موضوع يكتبه الطالب: غلاف، ملخص، فهرس، 6 فصول قصيرة (التقرير 7 صفحات كحد أقصى)، مراجع، وبرنامج Python يُشغَّل داخل المتصفح. يملأ الطالب الموضوع والأسماء والمشرف والجامعة، ثم يعدّل النص وينزّل التقرير والعرض التقديمي والكود. تصميم كحلي وسماوي بورقة A4 بيضاء.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -69,6 +69,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .deck-prev>div{aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0b1d3a;color:#e6eef8;position:relative}
 .deck-prev>div.empty-d{padding:16px;font-size:14px}.deck-prev b{display:block;color:#5fd3de;font-size:16px;margin-bottom:6px}
 .deck-prev .th>.dk{position:absolute;top:0;right:0;width:1280px;transform-origin:top right}
+.pages{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:12px;font-size:15px}
+.pages.over{border-color:#c0392b}.pages.over #pgTxt{color:#c0392b;font-weight:700}
 .dl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
 .dl h3{margin:0 0 4px;font-size:17px}.dl p{margin:0 0 10px;color:var(--mute);font-size:14px}
 </style>
@@ -115,7 +117,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .paper .kw{font-size:.92em;color:#444;border-top:1px solid var(--rl);padding-top:8px;margin-top:14px}
 .paper ol.refs li{margin:6px 0;text-align:left;direction:ltr;unicode-bidi:plaintext}
 @page{size:A4;margin:20mm 18mm}
-@media print{.paper{font-size:11.6pt}.paper .cover{height:255mm;overflow:hidden;break-after:page}.paper .hero{max-height:70mm}.paper .f2{min-height:0}.paper h2.ch.np,.paper h2.plain{break-before:page;margin-top:0}.paper h2.first{break-before:auto}.paper h2,.paper h3{break-after:avoid}.paper table.t tr,.paper .box,.paper pre.code:not(.full){break-inside:avoid}.chbar{display:none}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{.paper{font-size:11pt;line-height:1.8}.paper .cover{height:255mm;overflow:hidden;break-after:page}.paper .hero{max-height:70mm}.paper .f2{min-height:0}.paper h2.ch.np,.paper h2.plain{break-before:page;margin-top:0}.paper h2.ch{margin-top:20px}.paper h2.plain.cont{break-before:auto;margin-top:20px}.paper h2.first{break-before:auto}.paper h2,.paper h3{break-after:avoid}.paper table.t tr,.paper .box,.paper pre.code:not(.full){break-inside:avoid}.chbar{display:none}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -138,8 +140,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 <div><label for="course">المقرر</label><input type="text" id="course" value="الذكاء الاصطناعي"></div>
 <div><label for="kind">نوع الحلقة</label><select id="kind"><option value="app">تطبيقية مع برنامج Python</option><option value="theory">نظرية بلا برمجة</option></select></div>
 </div>
-<label for="len">طول الحلقة</label>
-<select id="len"><option value="short">مختصرة: 6 فصول قصيرة، سهلة الشرح</option><option value="full">كاملة: 10 فصول مفصّلة</option></select>
 <label for="students">أسماء الطلاب <small>(افصل بينها بـ —)</small></label>
 <input type="text" id="students" placeholder="الطالب الأول — الطالب الثاني">
 <div class="row">
@@ -157,7 +157,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 </form>
 <ol id="steps"></ol>
 <div class="msg" id="msg"></div>
-<p class="note">يكتب الوكيل باستخدام Claude من حسابك، فتظهر رسالة سماح عند أول استخدام. الحلقة المختصرة تأخذ من 2 إلى 4 دقائق، والكاملة من 4 إلى 8. راجع المراجع والمعلومات قبل التسليم، فالنص نقطة بداية يجب أن تفهمها وتعدّلها.</p>
+<p class="note">يكتب الوكيل باستخدام Claude من حسابك، فتظهر رسالة سماح عند أول استخدام. الكتابة تأخذ من 2 إلى 4 دقائق، والتقرير لا يتجاوز 7 صفحات مع الغلاف. راجع المراجع والمعلومات قبل التسليم، فالنص نقطة بداية يجب أن تفهمها وتعدّلها.</p>
 </aside>
 
 <section>
@@ -170,6 +170,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 
 <div class="view on" id="v-rep">
 <p class="note" style="margin-top:0">اضغط على أي نص في التقرير لتعديله. يُحفظ عملك في هذا المتصفح تلقائياً.</p>
+<div class="pages" id="pages" hidden><span id="pgTxt"></span><button class="btn sm" id="shrink" type="button" hidden>اختصر الفصول الطويلة</button></div>
 <div class="paper" id="paper"></div>
 </div>
 
@@ -210,7 +211,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
 const KEY = 'seminar-agent-v1';
-const FIELDS = ['topic','idea','course','kind','len','students','sup','year','uni','uniEn'];
+const FIELDS = ['topic','idea','course','kind','students','sup','year','uni','uniEn'];
 let S = {meta:{}, logo:null, outline:null, code:'', out:'', ch:{}, abs:null, slides:null};
 try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j) S = Object.assign(S, j); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -290,21 +291,61 @@ function bodyHTML(edit){
   const o = S.outline, ce = edit ? ' contenteditable="true"' : '';
   if (!o) return '';
   const chs = o.chapters || [];
-  const appendix = S.code && S.meta.kind !== 'theory';
+  const appendix = false;
   let h = `<h2 class="plain first">الملخص</h2><div data-k="abs"${ce}>${absHTML()}</div>`;
-  h += `<h2 class="plain">فهرس المحتويات</h2><table class="toc">${chs.map((c,i) => `<tr><td class="num">${i+1}</td><td>${esc(c.title)}</td></tr>`).join('')}<tr><td class="num"></td><td>المراجع</td></tr>${appendix ? '<tr><td class="num"></td><td>الملحق: الكود الكامل</td></tr>' : ''}</table>`;
+  h += `<h2 class="plain cont">فهرس المحتويات</h2><table class="toc">${chs.map((c,i) => `<tr><td class="num">${i+1}</td><td>${esc(c.title)}</td></tr>`).join('')}<tr><td class="num"></td><td>المراجع</td></tr>${appendix ? '<tr><td class="num"></td><td>الملحق: الكود الكامل</td></tr>' : ''}</table>`;
   chs.forEach((c,i) => {
-    h += `<h2 class="ch np"><span class="n">${i+1}</span>${esc(c.title)}</h2>`;
+    h += `<h2 class="ch${i === 0 ? ' np' : ''}"><span class="n">${i+1}</span>${esc(c.title)}</h2>`;
     if (edit) h += `<div class="chbar"><button type="button" data-re="${i}">أعد كتابة الفصل</button></div>`;
     h += `<div data-k="${i}"${ce}>${chHTML(i) || (edit ? `<p class="empty">${S.busy ? 'يُكتب هذا الفصل الآن…' : 'لم يُكتب بعد'}</p>` : '')}</div>`;
   });
-  h += `<h2 class="plain">المراجع</h2>${refsHTML()}`;
+  h += `<h2 class="plain cont">المراجع</h2>${refsHTML()}`;
   if (appendix) h += `<h2 class="plain">الملحق: الكود الكامل</h2><pre class="code full">${hlPy(S.code).split('\n').map((l,i) => `<span class="ln">${i+1}</span>${l}`).join('\n')}</pre>`;
   return h;
 }
+/* ---------- page estimate (A4, 7-page cap) ---------- */
+let meas = null;
+function estimatePages(){
+  if (!S.outline) return 0;
+  if (!meas) { meas = document.createElement('div'); meas.className = 'paper'; meas.setAttribute('aria-hidden', 'true'); meas.style.cssText = 'position:absolute;right:-99999px;top:0;width:174mm;font-size:11pt;line-height:1.8;visibility:hidden'; document.body.append(meas); }
+  meas.innerHTML = bodyHTML(false);
+  const firstCh = meas.querySelector('h2.ch');
+  const pageH = 257 * 96 / 25.4;
+  const total = meas.scrollHeight;
+  const front = firstCh ? firstCh.offsetTop : total;
+  const rest = total - front;
+  return 1 + Math.max(1, Math.ceil(front / pageH)) + Math.ceil(rest * 1.06 / pageH);
+}
+function updatePages(){
+  const box = $('#pages');
+  const n = estimatePages();
+  box.hidden = !n || !Object.keys(S.ch).length;
+  if (box.hidden) return;
+  const over = n > MAX_PAGES;
+  box.classList.toggle('over', over);
+  $('#pgTxt').textContent = over ? `الطول التقديري ${n} صفحات، والحد ${MAX_PAGES}. اختصر بعض الفصول.` : `الطول التقديري ${n} من ${MAX_PAGES} صفحات مع الغلاف.`;
+  $('#shrink').hidden = !over || S.busy;
+}
+let pgT; const schedulePages = () => { clearTimeout(pgT); pgT = setTimeout(updatePages, 400); };
+function chWords(i){ const d = document.createElement('div'); d.innerHTML = S.ch[i] || ''; return (d.textContent.trim().match(/\S+/g) || []).length; }
+async function shrinkLongest(){
+  if (S.busy || !S.outline) return;
+  const b = $('#shrink'); b.disabled = true; b.textContent = 'يختصر…'; ctl = new AbortController();
+  const order = S.outline.chapters.map((_, i) => i).sort((a, c) => chWords(c) - chWords(a)).slice(0, 2);
+  try {
+    await Promise.all(order.map(async i => {
+      const tmp = document.createElement('div'); tmp.innerHTML = S.ch[i]; const txt = tmp.innerText.slice(0, 6000);
+      const r = await ask(`اختصر هذا الفصل من حلقة بحث جامعية إلى نحو ${Math.max(120, Math.round(chWords(i) * 0.6))} كلمة مع الحفاظ على عناوينه الفرعية المرقمة وأهم أفكاره، بلا جداول كبيرة (جدول صغير واحد على الأكثر).\n${STYLE}\n\nالفصل:\n${txt}\n\nأجب بـ JSON فقط: {"blocks":[...]} بنفس الأنواع: {"t":"h3","x":".."} {"t":"p","x":".."} {"t":"ul","items":[..]} {"t":"table","head":[..],"rows":[[..]],"cap":".."} {"t":"code","x":".."}`, {cache:false});
+      S.ch[i] = blocksHTML(r.blocks || r); save();
+    }));
+  } catch (e) { showMsg(MSG[e.code] || 'تعذر الاختصار.'); }
+  b.disabled = false; b.textContent = 'اختصر الفصول الطويلة'; renderPaper();
+}
+$('#shrink').onclick = shrinkLongest;
 function renderPaper(){
   const p = $('#paper');
   const body = bodyHTML(true);
+  schedulePages();
   p.innerHTML = `<div class="sheet cv">${coverHTML()}</div>` + (body ? `<div class="sheet rpt">${body}</div>` : `<div class="sheet"><p class="empty">اكتب الموضوع واضغط «اكتب الحلقة». يظهر الغلاف أعلاه بأسمائكم وأنتم تكتبون.</p></div>`);
 }
 let coverT;
@@ -316,7 +357,7 @@ $('#f').addEventListener('input', e => {
 $('#paper').addEventListener('input', e => {
   const d = e.target.closest('[data-k]'); if (!d) return;
   if (d.dataset.k === 'abs') S.abs = d.innerHTML; else S.ch[d.dataset.k] = d.innerHTML;
-  save();
+  save(); schedulePages();
 });
 $('#paper').addEventListener('paste', e => {
   if (!e.target.closest('[contenteditable]')) return;
@@ -361,7 +402,8 @@ const ctx = () => {
   const m = S.meta, o = S.outline || {};
   return `الموضوع: ${m.topic}\n${m.idea ? 'تفاصيل من الطلاب: ' + m.idea + '\n' : ''}المقرر: ${m.course}\nنوع الحلقة: ${m.kind === 'theory' ? 'نظرية بلا برمجة' : 'تطبيقية مع برنامج Python تعليمي'}\n${o.title ? 'العنوان: ' + o.title + '\nالفصول: ' + (o.chapters||[]).map((c,i) => (i+1) + '. ' + c.title + ' — ' + (c.brief||'')).join('\n') + '\n' : ''}`;
 };
-const isShort = () => S.meta.len !== 'full';
+const isShort = () => true;
+const MAX_PAGES = 7;
 const STYLE = 'اكتب بالعربية الفصحى بأسلوب أكاديمي جامعي واضح وبسيط يفهمه طالب سنة ثالثة، بجمل قصيرة وبلا حشو. اكتب المصطلحات الأجنبية بين قوسين بعد العربية عند أول ذكر، مثل: التعلم الآلي (Machine Learning). لا تخترع إحصاءات أو أرقام دراسات أو اقتباسات.';
 
 function outlinePrompt(){
@@ -369,7 +411,7 @@ function outlinePrompt(){
   const plan = sh
     ? `خطط الحلقة في ستة فصول قصيرة بهذا الترتيب، مع عناوين خاصة بالموضوع: 1 المقدمة ومشكلة البحث، 2 أهداف المشروع، 3 الإطار النظري (المفاهيم الأساسية فقط)، 4 ${app ? 'طريقة عمل النظام وبنيته' : 'منهجية البحث وآلية العمل'}، 5 ${app ? 'التنفيذ البرمجي والاختبار' : 'تطبيقات عملية ومقارنة'}، 6 الخلاصة والتطوير المستقبلي. الهدف حلقة قصيرة يسهل على الطالب فهمها وشرحها أمام اللجنة.`
     : `خطط الحلقة في عشرة فصول بهذا الترتيب تقريباً، مع عناوين خاصة بالموضوع: 1 المقدمة، 2 مشكلة البحث، 3 أهداف المشروع، 4 الإطار النظري، 5 ${app ? 'منهجية العمل وبنية النظام' : 'منهجية البحث'}، 6 فصل جوهري خاص بالموضوع (مثل الخوارزمية أو النموذج أو آلية العمل)، 7 ${app ? 'التنفيذ البرمجي' : 'دراسة حالة أو تطبيقات عملية'}، 8 ${app ? 'الاختبار العملي' : 'مقارنة وتحليل'}، 9 التقييم وحدود النموذج، 10 الخلاصة والتطوير المستقبلي.`;
-  return `أنت أستاذ جامعي تخطط حلقة بحث جامعية لطلاب.\n${ctx()}\n${STYLE}\n\n${plan}\n${app ? `صمّم فكرة برنامج Python تعليمي ${sh ? 'صغير جداً وسهل الشرح' : 'بسيط'} يمكن عرضه أمام اللجنة: يعمل في الطرفية بلا مكتبات خارجية، على بيانات وهمية صغيرة مكتوبة داخل الكود، ويُظهر خطوات عمله.` : ''}\nالمراجع: ${sh ? '4 إلى 5' : '6 إلى 8'} مراجع حقيقية مشهورة أنت متأكد من وجودها (كتب جامعية معروفة وأوراق أساسية في المجال)، بصيغة APA، بلا روابط وبلا DOI. لا تخترع مرجعاً.\n\nأجب بـ JSON فقط بهذا الشكل:\n{"title":"عنوان الحلقة بالعربية","subtitle":"سطر يشرح ما ينجزه المشروع","abstract":[${sh ? '"فقرة واحدة من 70 إلى 100 كلمة"' : '"فقرة أولى من 80 إلى 110 كلمات","فقرة ثانية من 60 إلى 90 كلمة"'}],"keywords":["${sh ? '4 إلى 6' : '6 إلى 8'} كلمات مفتاحية قصيرة"],"chapters":[{"title":"المقدمة","brief":"ما يغطيه الفصل في جملة","sections":["عنوان فرعي","..."]}],"references":["..."],"program":"${app ? 'وصف دقيق للبرنامج: مدخلاته، خطواته، مخرجاته، والسيناريوهات التجريبية الثلاثة التي يشغّلها' : ''}"}\n${sh ? 'لكل فصل من 2 إلى 3 عناوين فرعية فقط.' : 'لكل فصل من 2 إلى 6 عناوين فرعية (الفصل الأول والأخير يكفيهما 2 إلى 3).'}`;
+  return `أنت أستاذ جامعي تخطط حلقة بحث جامعية لطلاب.\n${ctx()}\n${STYLE}\n\n${plan}\n${app ? `صمّم فكرة برنامج Python تعليمي ${sh ? 'صغير جداً وسهل الشرح' : 'بسيط'} يمكن عرضه أمام اللجنة: يعمل في الطرفية بلا مكتبات خارجية، على بيانات وهمية صغيرة مكتوبة داخل الكود، ويُظهر خطوات عمله.` : ''}\nالمراجع: ${sh ? '4' : '6 إلى 8'} مراجع حقيقية مشهورة أنت متأكد من وجودها (كتب جامعية معروفة وأوراق أساسية في المجال)، بصيغة APA، بلا روابط وبلا DOI. لا تخترع مرجعاً.\n\nأجب بـ JSON فقط بهذا الشكل:\n{"title":"عنوان الحلقة بالعربية","subtitle":"سطر يشرح ما ينجزه المشروع","abstract":[${sh ? '"فقرة واحدة من 60 إلى 80 كلمة"' : '"فقرة أولى من 80 إلى 110 كلمات","فقرة ثانية من 60 إلى 90 كلمة"'}],"keywords":["${sh ? '4 إلى 6' : '6 إلى 8'} كلمات مفتاحية قصيرة"],"chapters":[{"title":"المقدمة","brief":"ما يغطيه الفصل في جملة","sections":["عنوان فرعي","..."]}],"references":["..."],"program":"${app ? 'وصف دقيق للبرنامج: مدخلاته، خطواته، مخرجاته، والسيناريوهات التجريبية الثلاثة التي يشغّلها' : ''}"}\n${sh ? 'لكل فصل عنوانان فرعيان فقط. التقرير كله يجب ألا يتجاوز 7 صفحات A4، فاجعل الخطة مركزة.' : 'لكل فصل من 2 إلى 6 عناوين فرعية (الفصل الأول والأخير يكفيهما 2 إلى 3).'}`;
 }
 function codePrompt(){
   const o = S.outline, sh = isShort();
@@ -381,9 +423,9 @@ function chapterPrompt(i){
   const isImpl = /تنفيذ|برمج/.test(c.title), isTest = /اختبار/.test(c.title) || (!sh && i === 7);
   let extra = '';
   if (app && S.code && (isImpl || isTest || /بنية|منهج|خوارزم|آلية|طريقة عمل/.test(c.title + c.brief))) extra += `\nكود البرنامج الفعلي للمشروع (استشهد بمقاطع قصيرة منه حرفياً عند الحاجة، ولا تخترع دوالاً غير موجودة فيه):\n\`\`\`python\n${S.code.slice(0, 14000)}\n\`\`\`\n`;
-  if (app && isTest) extra += S.out ? `\nهذه نتيجة التشغيل الحقيقية للبرنامج (استخدمها كما هي، ضع منها مقطعاً قصيراً في كتلة code، ولا تغيّر أرقامها):\n${S.out.slice(0, 5000)}\n` : `\nلا توجد نتيجة تشغيل بعد: صف طريقة الاختبار والحالات المتوقعة فقط، ولا تخترع مخرجات أو أرقاماً.\n`;
-  const len = sh ? (edge ? 'من 150 إلى 250' : 'من 250 إلى 400') : (edge ? 'من 300 إلى 450' : 'من 450 إلى 750');
-  const tbl = sh ? 'استعمل جدولاً صغيراً أو قائمة نقطية حين يوضح ذلك الفكرة، ولا تُكثر.' : 'استعمل جدولاً واحداً على الأقل حين يفيد (مقارنة، خطوات، مكونات)، وقائمة نقطية حين تفيد.';
+  if (app && isTest) extra += S.out ? `\nهذه نتيجة التشغيل الحقيقية للبرنامج (استخدمها كما هي، ضع منها مقطعاً لا يتجاوز 8 أسطر في كتلة code، ولا تغيّر أرقامها):\n${S.out.slice(0, 5000)}\n` : `\nلا توجد نتيجة تشغيل بعد: صف طريقة الاختبار والحالات المتوقعة فقط، ولا تخترع مخرجات أو أرقاماً.\n`;
+  const len = sh ? (edge ? 'من 100 إلى 150' : 'من 170 إلى 230') : (edge ? 'من 300 إلى 450' : 'من 450 إلى 750');
+  const tbl = sh ? `التقرير كله محدود بـ 7 صفحات، فالتزم بالطول بدقة. ${edge ? 'لا تستعمل جداول.' : 'جدول صغير واحد على الأكثر (3 إلى 4 صفوف) أو قائمة نقطية قصيرة، وليس الاثنين معاً.'} ${isImpl ? 'مقطع كود واحد على الأكثر لا يتجاوز 10 أسطر.' : 'لا تضع كتلة code.'}` : 'استعمل جدولاً واحداً على الأقل حين يفيد (مقارنة، خطوات، مكونات)، وقائمة نقطية حين تفيد.';
   return `أنت تكتب فصلاً واحداً من حلقة بحث جامعية${sh ? ' مختصرة، هدفها أن يفهمها الطالب ويشرحها بسهولة' : ''}.\n${ctx()}\n${STYLE}\n${extra}\nاكتب الآن الفصل رقم ${i+1}: «${c.title}».\nما يغطيه: ${c.brief || ''}\nعناوينه الفرعية مرقمة هكذا: ${(c.sections||[]).map((s,j) => (i+1) + '.' + (j+1) + ' ' + s).join('، ')}.\nالطول: ${len} كلمة. ${tbl} ${edge ? 'يمكن أن يبدأ الفصل بفقرة قبل أول عنوان فرعي.' : ''}\n\nأجب بـ JSON فقط: {"blocks":[...]} حيث كل عنصر واحد من:\n{"t":"h3","x":"${i+1}.1 عنوان فرعي"}\n{"t":"p","x":"فقرة، ويمكن تمييز كلمة بـ **نجمتين**"}\n{"t":"ul","items":["..."]}\n{"t":"ol","items":["..."]}\n{"t":"table","head":["..",".."],"rows":[["..",".."]],"cap":"جدول ${i+1}-1: وصف الجدول"}\n{"t":"box","x":"ملاحظة مهمة قصيرة"}\n{"t":"eq","x":"معادلة بصيغة نصية"}\n{"t":"code","x":"مقطع Python قصير"}`;
 }
 /* ---------- steps UI ---------- */
@@ -475,7 +517,7 @@ $('#f').addEventListener('submit', async e => {
   if (!same) { S.outline = null; S.code = ''; S.out = ''; S.ch = {}; S.abs = null; S.slides = null; }
   S.topicUsed = m.topic + '|' + m.kind + '|' + m.idea + '|' + m.len;
   const app = m.kind !== 'theory';
-  setSteps([['o','تخطيط الحلقة والفصول'], ...(app ? [['c','كتابة برنامج Python'],['r','تشغيل البرنامج']] : []), ['ch',`كتابة الفصول (0 من ${m.len === 'full' ? 10 : 6})`], ['s','كتابة شرائح العرض']]);
+  setSteps([['o','تخطيط الحلقة والفصول'], ...(app ? [['c','كتابة برنامج Python'],['r','تشغيل البرنامج']] : []), ['ch','كتابة الفصول (0 من 6)'], ['s','كتابة شرائح العرض']]);
   showMsg(''); ctl = new AbortController(); running(true);
   try {
     if (!S.outline) {
@@ -504,7 +546,7 @@ $('#f').addEventListener('submit', async e => {
       const r = await ask(chapterPrompt(i));
       S.ch[i] = blocksHTML(r.blocks || r); save(); done++;
       step('ch','run',`كتابة الفصول (${done} من ${chs.length})`);
-      const d = $(`#paper [data-k="${i}"]`); if (d) d.innerHTML = S.ch[i]; else renderPaper();
+      const d = $(`#paper [data-k="${i}"]`); if (d) d.innerHTML = S.ch[i]; else renderPaper(); schedulePages();
     });
     step('ch','ok',`كتابة الفصول (${chs.length} من ${chs.length})`);
     step('s','run'); await makeSlides(); step('s','ok');
