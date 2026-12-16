@@ -108,7 +108,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .paper .box{background:#eef5ff;border-right:4px solid var(--rb);padding:8px 14px;border-radius:6px;margin:10px 0;font-size:.92em}
 .paper .eqn{direction:ltr;text-align:center;font-family:'JetBrains Mono',monospace;background:var(--rs);border:1px solid var(--rl);border-radius:8px;padding:8px;margin:8px 0}
 .paper pre.code{direction:ltr;text-align:left;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.55;background:#f6f8fb;color:#1b2433;border:1px solid var(--rl);border-left:4px solid var(--rb);border-radius:6px;padding:9px 12px;white-space:pre-wrap;overflow-x:auto;margin:8px 0}
-.paper pre.code.full{font-size:11px;border-left-width:1px}
+.paper pre.code.full{font-size:10.5px;line-height:1.45;border-left-width:1px;padding:6px 10px}
 .paper pre.code .ln{color:#9aa5b5;user-select:none;display:inline-block;width:30px}
 .paper pre .k{color:#1d4f9c;font-weight:bold}.paper pre .s{color:#0e7a55}.paper pre .c1{color:#8a94a6;font-style:italic}.paper pre .nf{color:#a2441a}.paper pre .mi{color:#a04ad0}.paper pre .nb{color:#0d7c8c}
 .paper .toc{width:100%;border-collapse:collapse;font-size:1.02em}
@@ -291,7 +291,7 @@ function bodyHTML(edit){
   const o = S.outline, ce = edit ? ' contenteditable="true"' : '';
   if (!o) return '';
   const chs = o.chapters || [];
-  const appendix = false;
+  const appendix = !!S.code && S.meta.kind !== 'theory';
   let h = `<h2 class="plain first">الملخص</h2><div data-k="abs"${ce}>${absHTML()}</div>`;
   h += `<h2 class="plain cont">فهرس المحتويات</h2><table class="toc">${chs.map((c,i) => `<tr><td class="num">${i+1}</td><td>${esc(c.title)}</td></tr>`).join('')}<tr><td class="num"></td><td>المراجع</td></tr>${appendix ? '<tr><td class="num"></td><td>الملحق: الكود الكامل</td></tr>' : ''}</table>`;
   chs.forEach((c,i) => {
@@ -300,7 +300,7 @@ function bodyHTML(edit){
     h += `<div data-k="${i}"${ce}>${chHTML(i) || (edit ? `<p class="empty">${S.busy ? 'يُكتب هذا الفصل الآن…' : 'لم يُكتب بعد'}</p>` : '')}</div>`;
   });
   h += `<h2 class="plain cont">المراجع</h2>${refsHTML()}`;
-  if (appendix) h += `<h2 class="plain">الملحق: الكود الكامل</h2><pre class="code full">${hlPy(S.code).split('\n').map((l,i) => `<span class="ln">${i+1}</span>${l}`).join('\n')}</pre>`;
+  if (appendix) h += `<h2 class="plain cont">الملحق: الكود الكامل</h2><pre class="code full">${hlPy(S.code).split('\n').map((l,i) => `<span class="ln">${i+1}</span>${l}`).join('\n')}</pre>`;
   return h;
 }
 /* ---------- page estimate (A4, 7-page cap) ---------- */
@@ -314,7 +314,7 @@ function estimatePages(){
   const total = meas.scrollHeight;
   const front = firstCh ? firstCh.offsetTop : total;
   const rest = total - front;
-  return 1 + Math.max(1, Math.ceil(front / pageH)) + Math.ceil(rest * 1.06 / pageH);
+  return 1 + Math.max(1, Math.ceil(front / pageH)) + Math.ceil(rest / pageH);
 }
 function updatePages(){
   const box = $('#pages');
@@ -415,7 +415,7 @@ function outlinePrompt(){
 }
 function codePrompt(){
   const o = S.outline, sh = isShort();
-  return `اكتب برنامج Python 3 كاملاً في ملف واحد لهذا المشروع الجامعي.\n${ctx()}\nفكرة البرنامج: ${o.program || o.subtitle}\n\nالشروط:\n- مكتبة Python القياسية فقط، بلا أي مكتبة خارجية.\n- لا تستخدم input() إطلاقاً: يشغّل البرنامج ${sh ? 'سيناريوهين أو ثلاثة' : 'ثلاثة سيناريوهات'} تجريبية مكتوبة داخله ويطبع خطوات العمل والنتيجة لكل منها.\n- لا تستخدم time.sleep.\n- كل ما يُطبع بالإنجليزية، والتعليقات بالإنجليزية.\n- ابدأ بـ:\nimport sys\ntry:\n    sys.stdout.reconfigure(encoding="utf-8")\nexcept Exception:\n    pass\n- إذا استخدمت random فثبّت البذرة random.seed(42) لتكون النتيجة ثابتة.\n- كود واضح للطلاب: دوال قصيرة بأسماء معبرة، ${sh ? 'من 50 إلى 100 سطر، بلا أصناف معقدة، يستطيع الطالب شرحه سطراً سطراً' : 'من 90 إلى 200 سطر'}، مع docstring لكل دالة رئيسية.\n- استدعاء main() في النهاية داخل if __name__ == "__main__".\n- مخرجات مختصرة (أقل من ${sh ? 40 : 70} سطراً).\n\nأعد الكود فقط داخل كتلة \`\`\`python واحدة، بلا أي شرح.`;
+  return `اكتب برنامج Python 3 كاملاً في ملف واحد لهذا المشروع الجامعي.\n${ctx()}\nفكرة البرنامج: ${o.program || o.subtitle}\n\nالشروط:\n- مكتبة Python القياسية فقط، بلا أي مكتبة خارجية.\n- لا تستخدم input() إطلاقاً: يشغّل البرنامج ${sh ? 'سيناريوهين أو ثلاثة' : 'ثلاثة سيناريوهات'} تجريبية مكتوبة داخله ويطبع خطوات العمل والنتيجة لكل منها.\n- لا تستخدم time.sleep.\n- كل ما يُطبع بالإنجليزية، والتعليقات بالإنجليزية.\n- ابدأ بـ:\nimport sys\ntry:\n    sys.stdout.reconfigure(encoding="utf-8")\nexcept Exception:\n    pass\n- إذا استخدمت random فثبّت البذرة random.seed(42) لتكون النتيجة ثابتة.\n- كود واضح للطلاب: دوال قصيرة بأسماء معبرة، ${sh ? 'من 45 إلى 75 سطراً (يُطبع كاملاً في ملحق التقرير)، بلا أصناف معقدة، يستطيع الطالب شرحه سطراً سطراً' : 'من 90 إلى 200 سطر'}، مع docstring لكل دالة رئيسية.\n- استدعاء main() في النهاية داخل if __name__ == "__main__".\n- مخرجات مختصرة (أقل من ${sh ? 40 : 70} سطراً).\n\nأعد الكود فقط داخل كتلة \`\`\`python واحدة، بلا أي شرح.`;
 }
 function chapterPrompt(i){
   const o = S.outline, c = o.chapters[i], app = S.meta.kind !== 'theory', n = o.chapters.length, sh = isShort();
@@ -424,8 +424,8 @@ function chapterPrompt(i){
   let extra = '';
   if (app && S.code && (isImpl || isTest || /بنية|منهج|خوارزم|آلية|طريقة عمل/.test(c.title + c.brief))) extra += `\nكود البرنامج الفعلي للمشروع (استشهد بمقاطع قصيرة منه حرفياً عند الحاجة، ولا تخترع دوالاً غير موجودة فيه):\n\`\`\`python\n${S.code.slice(0, 14000)}\n\`\`\`\n`;
   if (app && isTest) extra += S.out ? `\nهذه نتيجة التشغيل الحقيقية للبرنامج (استخدمها كما هي، ضع منها مقطعاً لا يتجاوز 8 أسطر في كتلة code، ولا تغيّر أرقامها):\n${S.out.slice(0, 5000)}\n` : `\nلا توجد نتيجة تشغيل بعد: صف طريقة الاختبار والحالات المتوقعة فقط، ولا تخترع مخرجات أو أرقاماً.\n`;
-  const len = sh ? (edge ? 'من 100 إلى 150' : 'من 170 إلى 230') : (edge ? 'من 300 إلى 450' : 'من 450 إلى 750');
-  const tbl = sh ? `التقرير كله محدود بـ 7 صفحات، فالتزم بالطول بدقة. ${edge ? 'لا تستعمل جداول.' : 'جدول صغير واحد على الأكثر (3 إلى 4 صفوف) أو قائمة نقطية قصيرة، وليس الاثنين معاً.'} ${isImpl ? 'مقطع كود واحد على الأكثر لا يتجاوز 10 أسطر.' : 'لا تضع كتلة code.'}` : 'استعمل جدولاً واحداً على الأقل حين يفيد (مقارنة، خطوات، مكونات)، وقائمة نقطية حين تفيد.';
+  const len = sh ? (i <= 1 ? 'من 80 إلى 110' : i === 2 ? 'من 110 إلى 150' : edge ? 'من 80 إلى 110' : 'من 160 إلى 210') : (edge ? 'من 300 إلى 450' : 'من 450 إلى 750');
+  const tbl = sh ? `التقرير كله محدود بـ 7 صفحات، فالتزم بالطول بدقة. ${edge || i <= 2 ? 'لا تستعمل جداول، ويمكن قائمة نقطية قصيرة.' : 'جدول صغير واحد على الأكثر (3 إلى 4 صفوف) أو قائمة نقطية قصيرة، وليس الاثنين معاً.'} ${isImpl ? 'مقطع كود واحد على الأكثر لا يتجاوز 10 أسطر.' : 'لا تضع كتلة code.'}` : 'استعمل جدولاً واحداً على الأقل حين يفيد (مقارنة، خطوات، مكونات)، وقائمة نقطية حين تفيد.';
   return `أنت تكتب فصلاً واحداً من حلقة بحث جامعية${sh ? ' مختصرة، هدفها أن يفهمها الطالب ويشرحها بسهولة' : ''}.\n${ctx()}\n${STYLE}\n${extra}\nاكتب الآن الفصل رقم ${i+1}: «${c.title}».\nما يغطيه: ${c.brief || ''}\nعناوينه الفرعية مرقمة هكذا: ${(c.sections||[]).map((s,j) => (i+1) + '.' + (j+1) + ' ' + s).join('، ')}.\nالطول: ${len} كلمة. ${tbl} ${edge ? 'يمكن أن يبدأ الفصل بفقرة قبل أول عنوان فرعي.' : ''}\n\nأجب بـ JSON فقط: {"blocks":[...]} حيث كل عنصر واحد من:\n{"t":"h3","x":"${i+1}.1 عنوان فرعي"}\n{"t":"p","x":"فقرة، ويمكن تمييز كلمة بـ **نجمتين**"}\n{"t":"ul","items":["..."]}\n{"t":"ol","items":["..."]}\n{"t":"table","head":["..",".."],"rows":[["..",".."]],"cap":"جدول ${i+1}-1: وصف الجدول"}\n{"t":"box","x":"ملاحظة مهمة قصيرة"}\n{"t":"eq","x":"معادلة بصيغة نصية"}\n{"t":"code","x":"مقطع Python قصير"}`;
 }
 /* ---------- steps UI ---------- */

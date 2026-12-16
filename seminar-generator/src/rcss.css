@@ -31,7 +31,7 @@
 .paper .box{background:#eef5ff;border-right:4px solid var(--rb);padding:8px 14px;border-radius:6px;margin:10px 0;font-size:.92em}
 .paper .eqn{direction:ltr;text-align:center;font-family:'JetBrains Mono',monospace;background:var(--rs);border:1px solid var(--rl);border-radius:8px;padding:8px;margin:8px 0}
 .paper pre.code{direction:ltr;text-align:left;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.55;background:#f6f8fb;color:#1b2433;border:1px solid var(--rl);border-left:4px solid var(--rb);border-radius:6px;padding:9px 12px;white-space:pre-wrap;overflow-x:auto;margin:8px 0}
-.paper pre.code.full{font-size:11px;border-left-width:1px}
+.paper pre.code.full{font-size:10.5px;line-height:1.45;border-left-width:1px;padding:6px 10px}
 .paper pre.code .ln{color:#9aa5b5;user-select:none;display:inline-block;width:30px}
 .paper pre .k{color:#1d4f9c;font-weight:bold}.paper pre .s{color:#0e7a55}.paper pre .c1{color:#8a94a6;font-style:italic}.paper pre .nf{color:#a2441a}.paper pre .mi{color:#a04ad0}.paper pre .nb{color:#0d7c8c}
 .paper .toc{width:100%;border-collapse:collapse;font-size:1.02em}
